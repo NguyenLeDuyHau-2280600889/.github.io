@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Handling - Nguyễn Lê Duy Hậu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --warning-gradient: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            --dark-bg: #1a1a2e;
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8; padding-top: 76px; scroll-behavior: smooth; background: #f8f9fa;
+        }
+
+        .navbar {
+            background: var(--dark-bg) !important; backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem; font-weight: 700; background: var(--primary-gradient);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500; margin: 0 10px; padding: 8px 16px !important;
+            border-radius: 20px; transition: all 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: var(--primary-gradient); color: white !important; transform: translateY(-2px);
+        }
+
+        .article-header {
+            background: var(--warning-gradient); color: white; padding: 100px 0 60px;
+            position: relative; overflow: hidden;
+        }
+
+        .article-header::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/></svg>');
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .article-title { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; }
+        
+        .article-meta {
+            display: flex; gap: 2rem; align-items: center; margin-bottom: 2rem; flex-wrap: wrap;
+        }
+
+        .meta-item { display: flex; align-items: center; gap: 0.5rem; opacity: 0.9; }
+        
+        .tag {
+            background: rgba(255,255,255,0.2); color: white; padding: 5px 15px;
+            border-radius: 20px; font-size: 0.9rem; font-weight: 500;
+        }
+
+        .article-content { padding: 80px 0; }
+        
+        .content-wrapper {
+            background: white; border-radius: 20px; padding: 3rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .content-wrapper h2 {
+            color: #2c3e50; font-weight: 700; margin: 2rem 0 1rem;
+            font-size: 1.8rem; position: relative; padding-left: 1rem;
+        }
+
+        .content-wrapper h2::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 4px; background: var(--warning-gradient); border-radius: 2px;
+        }
+
+        .content-wrapper h3 {
+            color: #fcb69f; font-weight: 600; margin: 1.5rem 0 0.8rem; font-size: 1.4rem;
+        }
+
+        .content-wrapper p { color: #555; margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .content-wrapper ul, .content-wrapper ol { margin: 1.5rem 0; padding-left: 2rem; }
+        .content-wrapper li { margin-bottom: 0.8rem; color: #555; }
+
+        .content-wrapper code {
+            background: #f8f9fa; color: #e83e8c; padding: 3px 8px;
+            border-radius: 5px; font-family: 'Monaco', 'Courier New', monospace; font-size: 0.9em;
+        }
+
+        .content-wrapper pre {
+            background: #2d3748; color: #e2e8f0; padding: 1.5rem;
+            border-radius: 10px; overflow-x: auto; margin: 2rem 0; position: relative;
+        }
+
+        .demo-box {
+            background: linear-gradient(135deg, rgba(255, 236, 210, 0.3), rgba(252, 182, 159, 0.3));
+            border: 2px solid rgba(252, 182, 159, 0.4);
+            border-radius: 15px; padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .demo-box::before {
+            content: '🎮 Demo'; position: absolute; top: -12px; left: 20px;
+            background: white; padding: 0 15px; color: #fcb69f;
+            font-weight: 600; font-size: 0.9rem;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(255, 236, 210, 0.2), rgba(252, 182, 159, 0.2));
+            border: 1px solid rgba(252, 182, 159, 0.3); border-radius: 15px;
+            padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .highlight-box::before {
+            content: '💡'; font-size: 1.5rem; position: absolute;
+            top: -10px; left: 20px; background: white; padding: 0 10px;
+        }
+
+        .toc {
+            background: rgba(255, 236, 210, 0.3); border-radius: 15px;
+            padding: 1.5rem; margin: 2rem 0; border-left: 4px solid var(--warning-gradient);
+        }
+
+        .toc h4 { color: #2c3e50; margin-bottom: 1rem; font-size: 1.2rem; }
+        .toc ul { list-style: none; padding: 0; }
+        .toc li { margin-bottom: 0.5rem; }
+        .toc a {
+            color: #fcb69f; text-decoration: none; transition: all 0.3s ease;
+        }
+        .toc a:hover { color: #ffecd2; padding-left: 10px; }
+
+        .post-navigation {
+            background: white; border-radius: 20px; padding: 2rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .nav-link-post {
+            display: flex; align-items: center; gap: 1rem; padding: 1rem;
+            border-radius: 10px; text-decoration: none; transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .nav-link-post:hover {
+            background: rgba(255, 236, 210, 0.3); border-color: #fcb69f; transform: translateX(5px);
+        }
+
+        .nav-icon {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--warning-gradient); display: flex;
+            align-items: center; justify-content: center; color: white;
+        }
+
+        .nav-text h5 { margin: 0; color: #2c3e50; font-weight: 600; }
+        .nav-text p { margin: 0; color: #6c757d; font-size: 0.9rem; }
+
+        .footer {
+            background: var(--dark-bg); color: white;
+            padding: 60px 0 30px; margin-top: 5rem;
+        }
+
+        .social-links a {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--primary-gradient); color: white;
+            text-decoration: none; margin: 0 10px; transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .article-title { font-size: 2rem; }
+            .content-wrapper { padding: 2rem 1.5rem; }
+            .article-meta { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        }
+
+        .event-demo {
+            background: white; border-radius: 10px; padding: 1.5rem;
+            border: 1px solid #ddd; margin: 1rem 0;
+        }
+
+        .color-box {
+            width: 100px; height: 100px; background: #f8f9fa;
+            border: 2px solid #ddd; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.3s ease; margin: 1rem auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-code me-2"></i>Duy Hậu Blog
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home me-1"></i>Trang Chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">
+                            <i class="fas fa-user me-1"></i>Về Tôi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="posts.html">
+                            <i class="fas fa-blog me-1"></i>Bài Viết
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <section class="article-header">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h1 class="article-title">Event Handling trong JavaScript</h1>
+                    <div class="article-meta justify-content-center">
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>18 tháng 12, 2024</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>7 phút đọc</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-user"></i>
+                            <span>Nguyễn Lê Duy Hậu</span>
+                        </div>
+                    </div>
+                    <div class="article-tags justify-content-center">
+                        <span class="tag">Events</span>
+                        <span class="tag">UX</span>
+                        <span class="tag">Interactive</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Article Content -->
+    <section class="article-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="content-wrapper">
+                        <p class="lead">
+                            Events là cách JavaScript "lắng nghe" và phản ứng với các hành động của người dùng. 
+                            Từ click chuột, gõ phím đến scroll trang - tất cả đều là events! 
+                            Hãy cùng học cách xử lý chúng một cách chuyên nghiệp.
+                        </p>
+
+                        <div class="toc">
+                            <h4><i class="fas fa-list me-2"></i>Nội dung bài viết</h4>
+                            <ul>
+                                <li><a href="#events-la-gi">Events là gì?</a></li>
+                                <li><a href="#event-listeners">Event Listeners</a></li>
+                                <li><a href="#cac-loai-events">Các loại Events phổ biến</a></li>
+                                <li><a href="#event-object">Event Object</a></li>
+                                <li><a href="#event-bubbling">Event Bubbling & Capturing</a></li>
+                                <li><a href="#best-practices">Best Practices</a></li>
+                            </ul>
+                        </div>
+
+                        <h2 id="events-la-gi">Events là gì?</h2>
+                        <p>
+                            Events (sự kiện) là những hành động xảy ra trong trình duyệt mà JavaScript có thể "lắng nghe" và phản ứng. 
+                            Mỗi khi người dùng click, gõ phím, di chuyển chuột... đều tạo ra events.
+                        </p>
+
+                        <div class="highlight-box">
+                            <strong>Ví dụ thực tế:</strong> Khi bạn click "Like" trên Facebook, một click event được kích hoạt, 
+                            JavaScript bắt event này và thực hiện hành động tăng số like, thay đổi màu nút, gửi request lên server...
+                        </div>
+
+                        <h2 id="event-listeners">Event Listeners</h2>
+                        <p>Event Listeners là "tai nghe" của JavaScript - chúng lắng nghe và chờ đợi events xảy ra.</p>
+
+                        <h3>Cách thêm Event Listener</h3>
+                        <pre><code>// Cách 1: addEventListener (Khuyến khích)
+const button = document.getElementById('myButton');
+button.addEventListener('click', function() {
+    alert('Button được click!');
+});
+
+// Cách 2: Gán trực tiếp (Không khuyến khích)
+button.onclick = function() {
+    alert('Button được click!');
+};
+
+// Cách 3: Arrow function (ES6+)
+button.addEventListener('click', () => {
+    console.log('Modern JavaScript style!');
+});</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Demo Event Listeners</h4>
+                            <button id="demo-btn" class="btn btn-primary me-2">Click Me!</button>
+                            <button id="hover-btn" class="btn btn-secondary">Hover Me!</button>
+                            <p id="event-log" class="mt-3 p-2 bg-light rounded">Events sẽ hiển thị ở đây...</p>
+                        </div>
+
+                        <h2 id="cac-loai-events">Các loại Events phổ biến</h2>
+
+                        <h3>Mouse Events</h3>
+                        <pre><code>// Click events
+element.addEventListener('click', handleClick);
+element.addEventListener('dblclick', handleDoubleClick);
+
+// Mouse movement
+element.addEventListener('mouseenter', handleMouseEnter);
+element.addEventListener('mouseleave', handleMouseLeave);
+element.addEventListener('mouseover', handleMouseOver);
+element.addEventListener('mouseout', handleMouseOut);</code></pre>
+
+                        <h3>Keyboard Events</h3>
+                        <pre><code>// Keyboard events
+document.addEventListener('keydown', function(event) {
+    console.log('Key pressed:', event.key);
+});
+
+document.addEventListener('keyup', function(event) {
+    console.log('Key released:', event.key);
+});
+
+// Specific key detection
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter') {
+        console.log('Enter key pressed!');
+    }
+    if (event.ctrlKey && event.key === 's') {
+        event.preventDefault(); // Ngăn save page
+        console.log('Ctrl+S pressed!');
+    }
+});</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Keyboard Demo</h4>
+                            <input type="text" id="key-input" class="form-control" placeholder="Gõ gì đó và xem kết quả...">
+                            <div id="key-display" class="mt-2 p-2 bg-light rounded">
+                                Key info sẽ hiển thị ở đây...
+                            </div>
+                        </div>
+
+                        <h3>Form Events</h3>
+                        <pre><code>// Form submission
+const form = document.getElementById('myForm');
+form.addEventListener('submit', function(event) {
+    event.preventDefault(); // Ngăn submit mặc định
+    console.log('Form submitted!');
+});
+
+// Input changes
+const input = document.getElementById('myInput');
+input.addEventListener('input', function(event) {
+    console.log('Input value:', event.target.value);
+});
+
+// Focus events
+input.addEventListener('focus', function() {
+    console.log('Input focused!');
+});
+
+input.addEventListener('blur', function() {
+    console.log('Input lost focus!');
+});</code></pre>
+
+                        <h3>Window Events</h3>
+                        <pre><code>// Page load
+window.addEventListener('load', function() {
+    console.log('Page fully loaded!');
+});
+
+// DOM ready
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM is ready!');
+});
+
+// Scroll events
+window.addEventListener('scroll', function() {
+    console.log('Page scrolled!', window.scrollY);
+});
+
+// Resize events
+window.addEventListener('resize', function() {
+    console.log('Window resized!', window.innerWidth, window.innerHeight);
+});</code></pre>
+
+                        <h2 id="event-object">Event Object</h2>
+                        <p>Mỗi event handler nhận được một Event Object chứa thông tin chi tiết về event:</p>
+
+                        <pre><code>button.addEventListener('click', function(event) {
+    console.log('Event type:', event.type); // 'click'
+    console.log('Target element:', event.target); // element được click
+    console.log('Mouse position:', event.clientX, event.clientY);
+    console.log('Timestamp:', event.timeStamp);
+    
+    // Ngăn hành động mặc định
+    event.preventDefault();
+    
+    // Ngăn event bubble up
+    event.stopPropagation();
+});</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Event Object Demo</h4>
+                            <div id="color-box" class="color-box">
+                                Click me!
+                            </div>
+                            <div id="event-info" class="mt-2 p-2 bg-light rounded">
+                                Click vào box để xem event info...
+                            </div>
+                        </div>
+
+                        <h2 id="event-bubbling">Event Bubbling & Capturing</h2>
+                        <p>
+                            Khi một event xảy ra, nó không chỉ ảnh hưởng đến element đó mà còn có thể "lan truyền" 
+                            lên các element cha (bubbling) hoặc từ cha xuống con (capturing).
+                        </p>
+
+                        <h3>Event Bubbling (Mặc định)</h3>
+                        <pre><code>// Event bubbles up từ con lên cha
+&lt;div id="parent"&gt;
+    &lt;button id="child"&gt;Click me&lt;/button&gt;
+&lt;/div&gt;
+
+document.getElementById('parent').addEventListener('click', function() {
+    console.log('Parent clicked!');
+});
+
+document.getElementById('child').addEventListener('click', function(event) {
+    console.log('Child clicked!');
+    // event.stopPropagation(); // Ngăn bubbling
+});</code></pre>
+
+                        <h3>Event Capturing</h3>
+                        <pre><code>// Thêm { capture: true } để bắt trong capture phase
+parent.addEventListener('click', function() {
+    console.log('Parent clicked in capture phase!');
+}, { capture: true });
+
+child.addEventListener('click', function() {
+    console.log('Child clicked!');
+});</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Bubbling Demo</h4>
+                            <div id="parent-box" style="background: #e9ecef; padding: 2rem; border-radius: 10px;">
+                                Parent Box
+                                <div id="child-box" style="background: #fcb69f; padding: 1rem; margin: 1rem; border-radius: 5px; color: white;">
+                                    Child Box (Click me!)
+                                </div>
+                            </div>
+                            <div id="bubble-log" class="mt-2 p-2 bg-light rounded">
+                                Click vào child box để xem bubbling...
+                            </div>
+                        </div>
+
+                        <h2 id="best-practices">Best Practices</h2>
+
+                        <h3>1. Event Delegation</h3>
+                        <p>Thay vì gán event cho từng element, gán cho element cha và sử dụng event.target:</p>
+                        <pre><code>// ❌ Không hiệu quả - nhiều event listeners
+const buttons = document.querySelectorAll('.btn');
+buttons.forEach(btn => {
+    btn.addEventListener('click', handleClick);
+});
+
+// ✅ Hiệu quả - 1 event listener
+const container = document.querySelector('.container');
+container.addEventListener('click', function(event) {
+    if (event.target.classList.contains('btn')) {
+        handleClick(event);
+    }
+});</code></pre>
+
+                        <h3>2. Cleanup Event Listeners</h3>
+                        <pre><code>// Luôn cleanup khi không cần
+function setupEventListener() {
+    const button = document.getElementById('myButton');
+    
+    function handleClick() {
+        console.log('Clicked!');
+    }
+    
+    button.addEventListener('click', handleClick);
+    
+    // Cleanup function
+    return function cleanup() {
+        button.removeEventListener('click', handleClick);
+    };
+}
+
+const cleanup = setupEventListener();
+// Khi không cần nữa
+cleanup();</code></pre>
+
+                        <h3>3. Throttling và Debouncing</h3>
+                        <pre><code>// Debouncing - chỉ chạy sau khi dừng event một thời gian
+function debounce(func, delay) {
+    let timeoutId;
+    return function(...args) {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => func.apply(this, args), delay);
+    };
+}
+
+// Throttling - giới hạn tần suất chạy
+function throttle(func, delay) {
+    let lastCall = 0;
+    return function(...args) {
+        const now = Date.now();
+        if (now - lastCall >= delay) {
+            lastCall = now;
+            func.apply(this, args);
+        }
+    };
+}
+
+// Sử dụng
+const searchInput = document.getElementById('search');
+searchInput.addEventListener('input', debounce(function(event) {
+    console.log('Search:', event.target.value);
+}, 300));</code></pre>
+
+                        <div class="highlight-box">
+                            <h4>💡 Tips từ kinh nghiệm:</h4>
+                            <ul>
+                                <li><strong>Performance:</strong> Sử dụng event delegation cho nhiều elements</li>
+                                <li><strong>Memory:</strong> Luôn cleanup event listeners khi không cần</li>
+                                <li><strong>UX:</strong> Debounce search, throttle scroll events</li>
+                                <li><strong>Accessibility:</strong> Hỗ trợ keyboard navigation</li>
+                                <li><strong>Mobile:</strong> Sử dụng touch events cho mobile</li>
+                            </ul>
+                        </div>
+
+                        <p>
+                            Event handling là trái tim của tương tác web! Hiểu rõ events sẽ giúp bạn tạo ra 
+                            những ứng dụng web responsive và user-friendly. Trong bài tiếp theo, chúng ta sẽ 
+                            đi sâu vào <strong>Functions và Scope</strong> - những khái niệm quan trọng để 
+                            viết JavaScript code sạch và hiệu quả.
+                        </p>
+                    </div>
+
+                    <!-- Post Navigation -->
+                    <div class="post-navigation">
+                        <h4 class="mb-3"><i class="fas fa-compass me-2"></i>Điều hướng bài viết</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <a href="post3.html" class="nav-link-post">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-left"></i>
+                                    </div>
+                                    <div class="nav-text">
+                                        <h5>DOM Manipulation</h5>
+                                        <p>Bài trước</p>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <a href="post5.html" class="nav-link-post">
+                                    <div class="nav-text text-end">
+                                        <h5>Functions và Scope</h5>
+                                        <p>Bài tiếp theo</p>
+                                    </div>
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 style="background: var(--primary-gradient); ">
+                        Nguyễn Lê Duy Hậu
+                    </h5>
+                    <p class="text-muted mb-4">
+                        Sinh viên Công nghệ phần mềm - HUTECH<br>
+                        Đam mê chia sẻ kiến thức lập trình JavaScript
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="social-links mb-4">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fas fa-envelope"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr style="border-color: #333;">
+            <div class="text-center">
+                <p class="mb-0" style="opacity: 0.7;">
+                    &copy; 2024 Nguyễn Lê Duy Hậu. Được thiết kế với <i class="fas fa-heart text-danger"></i>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Table of contents
+        document.querySelectorAll('.toc a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(26, 26, 46, 0.95)';
+            } else {
+                navbar.style.background = 'var(--dark-bg)';
+            }
+        });
+
+        // Demo: Basic event listeners
+        const demoBtn = document.getElementById('demo-btn');
+        const hoverBtn = document.getElementById('hover-btn');
+        const eventLog = document.getElementById('event-log');
+
+        let clickCount = 0;
+        demoBtn.addEventListener('click', function() {
+            clickCount++;
+            eventLog.textContent = `Button clicked ${clickCount} times!`;
+        });
+
+        hoverBtn.addEventListener('mouseenter', function() {
+            eventLog.textContent = 'Mouse entered the hover button!';
+            this.style.transform = 'scale(1.1)';
+        });
+
+        hoverBtn.addEventListener('mouseleave', function() {
+            eventLog.textContent = 'Mouse left the hover button!';
+            this.style.transform = 'scale(1)';
+        });
+
+        // Demo: Keyboard events
+        const keyInput = document.getElementById('key-input');
+        const keyDisplay = document.getElementById('key-display');
+
+        keyInput.addEventListener('keydown', function(event) {
+            keyDisplay.innerHTML = `
+                <strong>Key:</strong> ${event.key}<br>
+                <strong>Code:</strong> ${event.code}<br>
+                <strong>Ctrl:</strong> ${event.ctrlKey}<br>
+                <strong>Shift:</strong> ${event.shiftKey}<br>
+                <strong>Alt:</strong> ${event.altKey}
+            `;
+        });
+
+        // Demo: Event object
+        const colorBox = document.getElementById('color-box');
+        const eventInfo = document.getElementById('event-info');
+
+        colorBox.addEventListener('click', function(event) {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            this.style.background = randomColor;
+            
+            eventInfo.innerHTML = `
+                <strong>Event type:</strong> ${event.type}<br>
+                <strong>Target:</strong> ${event.target.tagName}<br>
+                <strong>Mouse X:</strong> ${event.clientX}px<br>
+                <strong>Mouse Y:</strong> ${event.clientY}px<br>
+                <strong>Time:</strong> ${new Date(event.timeStamp).toLocaleTimeString()}
+            `;
+        });
+
+        // Demo: Event bubbling
+        const parentBox = document.getElementById('parent-box');
+        const childBox = document.getElementById('child-box');
+        const bubbleLog = document.getElementById('bubble-log');
+
+        parentBox.addEventListener('click', function() {
+            bubbleLog.innerHTML += 'Parent box clicked!<br>';
+        });
+
+        childBox.addEventListener('click', function(event) {
+            bubbleLog.innerHTML += 'Child box clicked!<br>';
+            // Uncomment to stop bubbling:
+            // event.stopPropagation();
+        });
+    </script>
+</body>
+</html>

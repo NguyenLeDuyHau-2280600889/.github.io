@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error Handling - Nguyễn Lê Duy Hậu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --warning-gradient: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            --dark-bg: #1a1a2e;
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8; padding-top: 76px; scroll-behavior: smooth; background: #f8f9fa;
+        }
+
+        .navbar {
+            background: var(--dark-bg) !important; backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem; font-weight: 700; background: var(--primary-gradient);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500; margin: 0 10px; padding: 8px 16px !important;
+            border-radius: 20px; transition: all 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: var(--primary-gradient); color: white !important; transform: translateY(-2px);
+        }
+
+        .article-header {
+            background: var(--danger-gradient); color: white; padding: 100px 0 60px;
+            position: relative; overflow: hidden;
+        }
+
+        .article-header::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/></svg>');
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .article-title { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; }
+        
+        .article-meta {
+            display: flex; gap: 2rem; align-items: center; margin-bottom: 2rem; flex-wrap: wrap;
+        }
+
+        .meta-item { display: flex; align-items: center; gap: 0.5rem; opacity: 0.9; }
+        
+        .tag {
+            background: rgba(255,255,255,0.2); color: white; padding: 5px 15px;
+            border-radius: 20px; font-size: 0.9rem; font-weight: 500;
+        }
+
+        .article-content { padding: 80px 0; }
+        
+        .content-wrapper {
+            background: white; border-radius: 20px; padding: 3rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .content-wrapper h2 {
+            color: #2c3e50; font-weight: 700; margin: 2rem 0 1rem;
+            font-size: 1.8rem; position: relative; padding-left: 1rem;
+        }
+
+        .content-wrapper h2::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 4px; background: var(--danger-gradient); border-radius: 2px;
+        }
+
+        .content-wrapper h3 {
+            color: #ff6b6b; font-weight: 600; margin: 1.5rem 0 0.8rem; font-size: 1.4rem;
+        }
+
+        .content-wrapper p { color: #555; margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .content-wrapper ul, .content-wrapper ol { margin: 1.5rem 0; padding-left: 2rem; }
+        .content-wrapper li { margin-bottom: 0.8rem; color: #555; }
+
+        .content-wrapper code {
+            background: #f8f9fa; color: #e83e8c; padding: 3px 8px;
+            border-radius: 5px; font-family: 'Monaco', 'Courier New', monospace; font-size: 0.9em;
+        }
+
+        .content-wrapper pre {
+            background: #2d3748; color: #e2e8f0; padding: 1.5rem;
+            border-radius: 10px; overflow-x: auto; margin: 2rem 0; position: relative;
+        }
+
+        .demo-box {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(238, 90, 36, 0.1));
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            border-radius: 15px; padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .demo-box::before {
+            content: '🎮 Demo'; position: absolute; top: -12px; left: 20px;
+            background: white; padding: 0 15px; color: #ff6b6b;
+            font-weight: 600; font-size: 0.9rem;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(238, 90, 36, 0.1));
+            border: 1px solid rgba(255, 107, 107, 0.2); border-radius: 15px;
+            padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .highlight-box::before {
+            content: '💡'; font-size: 1.5rem; position: absolute;
+            top: -10px; left: 20px; background: white; padding: 0 10px;
+        }
+
+        .toc {
+            background: rgba(255, 107, 107, 0.1); border-radius: 15px;
+            padding: 1.5rem; margin: 2rem 0; border-left: 4px solid var(--danger-gradient);
+        }
+
+        .toc h4 { color: #2c3e50; margin-bottom: 1rem; font-size: 1.2rem; }
+        .toc ul { list-style: none; padding: 0; }
+        .toc li { margin-bottom: 0.5rem; }
+        .toc a {
+            color: #ff6b6b; text-decoration: none; transition: all 0.3s ease;
+        }
+        .toc a:hover { color: #ee5a24; padding-left: 10px; }
+
+        .error-type {
+            background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px;
+            padding: 1rem; margin: 1rem 0; border-left: 4px solid #f39c12;
+        }
+
+        .error-example {
+            background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 8px;
+            padding: 1rem; margin: 1rem 0; border-left: 4px solid #dc3545;
+        }
+
+        .post-navigation {
+            background: white; border-radius: 20px; padding: 2rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .nav-link-post {
+            display: flex; align-items: center; gap: 1rem; padding: 1rem;
+            border-radius: 10px; text-decoration: none; transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .nav-link-post:hover {
+            background: rgba(255, 107, 107, 0.1); border-color: #ff6b6b; transform: translateX(5px);
+        }
+
+        .nav-icon {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--danger-gradient); display: flex;
+            align-items: center; justify-content: center; color: white;
+        }
+
+        .nav-text h5 { margin: 0; color: #2c3e50; font-weight: 600; }
+        .nav-text p { margin: 0; color: #6c757d; font-size: 0.9rem; }
+
+        .footer {
+            background: var(--dark-bg); color: white;
+            padding: 60px 0 30px; margin-top: 5rem;
+        }
+
+        .social-links a {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--primary-gradient); color: white;
+            text-decoration: none; margin: 0 10px; transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .article-title { font-size: 2rem; }
+            .content-wrapper { padding: 2rem 1.5rem; }
+            .article-meta { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-code me-2"></i>Duy Hậu Blog
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home me-1"></i>Trang Chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">
+                            <i class="fas fa-user me-1"></i>Về Tôi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="posts.html">
+                            <i class="fas fa-blog me-1"></i>Bài Viết
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <section class="article-header">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h1 class="article-title">Error Handling trong JavaScript</h1>
+                    <div class="article-meta justify-content-center">
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>22 tháng 12, 2024</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>8 phút đọc</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-user"></i>
+                            <span>Nguyễn Lê Duy Hậu</span>
+                        </div>
+                    </div>
+                    <div class="article-tags justify-content-center">
+                        <span class="tag">Error Handling</span>
+                        <span class="tag">Debugging</span>
+                        <span class="tag">Best Practices</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Article Content -->
+    <section class="article-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="content-wrapper">
+                        <p class="lead">
+                            Errors là một phần không thể tránh khỏi trong lập trình! Thay vì sợ hãi, 
+                            hãy học cách xử lý chúng một cách chuyên nghiệp. Một ứng dụng tốt không phải 
+                            là ứng dụng không có lỗi, mà là ứng dụng biết cách handle lỗi gracefully!
+                        </p>
+
+                        <div class="toc">
+                            <h4><i class="fas fa-list me-2"></i>Nội dung bài viết</h4>
+                            <ul>
+                                <li><a href="#types-of-errors">Các loại lỗi trong JavaScript</a></li>
+                                <li><a href="#try-catch">Try/Catch/Finally</a></li>
+                                <li><a href="#throwing-errors">Throwing Custom Errors</a></li>
+                                <li><a href="#async-error-handling">Async Error Handling</a></li>
+                                <li><a href="#debugging-techniques">Debugging Techniques</a></li>
+                                <li><a href="#best-practices">Best Practices</a></li>
+                            </ul>
+                        </div>
+
+                        <h2 id="types-of-errors">Các loại lỗi trong JavaScript</h2>
+                        <p>
+                            JavaScript có nhiều loại lỗi khác nhau, mỗi loại đều có nguyên nhân và cách xử lý riêng:
+                        </p>
+
+                        <div class="error-type">
+                            <h5><i class="fas fa-exclamation-triangle"></i> SyntaxError</h5>
+                            <p>Lỗi cú pháp - Code không đúng syntax JavaScript</p>
+                            <pre><code>// SyntaxError examples
+const message = "Hello World; // Missing closing quote
+if (condition { // Missing closing parenthesis
+    console.log("Error");
+}</code></pre>
+                        </div>
+
+                        <div class="error-type">
+                            <h5><i class="fas fa-exclamation-triangle"></i> ReferenceError</h5>
+                            <p>Truy cập biến chưa được khai báo</p>
+                            <pre><code>// ReferenceError examples
+console.log(undefinedVariable); // Variable not declared
+myFunction(); // Function not defined
+
+// Temporal Dead Zone
+console.log(myLet); // ReferenceError
+let myLet = "Hello";</code></pre>
+                        </div>
+
+                        <div class="error-type">
+                            <h5><i class="fas fa-exclamation-triangle"></i> TypeError</h5>
+                            <p>Sử dụng value không đúng type hoặc gọi method trên null/undefined</p>
+                            <pre><code>// TypeError examples
+const num = 5;
+num.toUpperCase(); // TypeError: num.toUpperCase is not a function
+
+const obj = null;
+obj.property; // TypeError: Cannot read properties of null
+
+const arr = "not an array";
+arr.push("item"); // TypeError: arr.push is not a function</code></pre>
+                        </div>
+
+                        <div class="error-type">
+                            <h5><i class="fas fa-exclamation-triangle"></i> RangeError</h5>
+                            <p>Giá trị nằm ngoài phạm vi cho phép</p>
+                            <pre><code>// RangeError examples
+const arr = new Array(-1); // RangeError: Invalid array length
+const num = (123).toFixed(101); // RangeError: toFixed() digits argument must be between 0 and 100</code></pre>
+                        </div>
+
+                        <h2 id="try-catch">Try/Catch/Finally</h2>
+                        <p>
+                            Try/catch là cách chính để handle errors trong JavaScript:
+                        </p>
+
+                        <h3>Cú pháp cơ bản</h3>
+                        <pre><code>try {
+    // Code có thể gây lỗi
+    const result = riskyOperation();
+    console.log("Success:", result);
+} catch (error) {
+    // Xử lý lỗi
+    console.error("Error occurred:", error.message);
+} finally {
+    // Code luôn chạy (dù có lỗi hay không)
+    console.log("Cleanup operations");
+}</code></pre>
+
+                        <h3>Catch specific errors</h3>
+                        <pre><code>function parseUserData(jsonString) {
+    try {
+        const data = JSON.parse(jsonString);
+        
+        if (!data.name) {
+            throw new Error("Missing required field: name");
+        }
+        
+        return data;
+    } catch (error) {
+        if (error instanceof SyntaxError) {
+            console.error("Invalid JSON format:", error.message);
+            return { error: "Invalid JSON format" };
+        } else if (error.name === "TypeError") {
+            console.error("Type error:", error.message);
+            return { error: "Data type error" };
+        } else {
+            console.error("Validation error:", error.message);
+            return { error: error.message };
+        }
+    } finally {
+        console.log("Parsing attempt completed");
+    }
+}
+
+// Test
+console.log(parseUserData('{"name": "Duy Hậu"}')); // Success
+console.log(parseUserData('{"invalid": json}')); // SyntaxError
+console.log(parseUserData('{"age": 22}')); // Validation error</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Try/Catch Demo</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <textarea id="json-input" class="form-control" rows="4" placeholder='{"name": "Duy Hậu", "age": 22}'></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <button class="btn btn-primary mb-2" onclick="testJsonParsing()">Parse JSON</button>
+                                    <button class="btn btn-danger mb-2" onclick="testErrorThrow()">Test Error</button>
+                                    <button class="btn btn-warning" onclick="testAsyncError()">Test Async Error</button>
+                                </div>
+                            </div>
+                            <div id="error-result" class="mt-3 p-2 bg-light rounded">
+                                Kết quả sẽ hiển thị ở đây...
+                            </div>
+                        </div>
+
+                        <h2 id="throwing-errors">Throwing Custom Errors</h2>
+                        <p>
+                            Tạo custom errors để cung cấp thông tin chi tiết hơn:
+                        </p>
+
+                        <h3>Throw basic errors</h3>
+                        <pre><code>function divide(a, b) {
+    if (typeof a !== 'number' || typeof b !== 'number') {
+        throw new TypeError("Both arguments must be numbers");
+    }
+    
+    if (b === 0) {
+        throw new Error("Division by zero is not allowed");
+    }
+    
+    return a / b;
+}
+
+try {
+    console.log(divide(10, 2)); // 5
+    console.log(divide(10, 0)); // Error
+} catch (error) {
+    console.error("Math error:", error.message);
+}</code></pre>
+
+                        <h3>Custom Error Classes</h3>
+                        <pre><code>// Custom error classes
+class ValidationError extends Error {
+    constructor(message, field) {
+        super(message);
+        this.name = "ValidationError";
+        this.field = field;
+    }
+}
+
+class NetworkError extends Error {
+    constructor(message, statusCode) {
+        super(message);
+        this.name = "NetworkError";
+        this.statusCode = statusCode;
+    }
+}
+
+class AuthenticationError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = "AuthenticationError";
+    }
+}
+
+// Usage
+function validateUser(user) {
+    if (!user.email) {
+        throw new ValidationError("Email is required", "email");
+    }
+    
+    if (!user.email.includes("@")) {
+        throw new ValidationError("Invalid email format", "email");
+    }
+    
+    if (!user.age || user.age < 18) {
+        throw new ValidationError("User must be at least 18 years old", "age");
+    }
+    
+    return true;
+}
+
+function handleUserValidation(userData) {
+    try {
+        validateUser(userData);
+        console.log("User validation successful");
+    } catch (error) {
+        if (error instanceof ValidationError) {
+            console.error(`Validation Error in ${error.field}: ${error.message}`);
+        } else {
+            console.error("Unexpected error:", error.message);
+        }
+    }
+}</code></pre>
+
+                        <h2 id="async-error-handling">Async Error Handling</h2>
+                        <p>
+                            Xử lý lỗi trong async operations cần cách tiếp cận khác:
+                        </p>
+
+                        <h3>Promise Error Handling</h3>
+                        <pre><code>// Promise with .catch()
+function fetchUserData(userId) {
+    return fetch(`/api/users/${userId}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new NetworkError(`HTTP ${response.status}`, response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log("User data:", data);
+            return data;
+        })
+        .catch(error => {
+            if (error instanceof NetworkError) {
+                console.error(`Network error (${error.statusCode}):`, error.message);
+            } else {
+                console.error("Fetch error:", error.message);
+            }
+            throw error; // Re-throw if needed
+        });
+}
+
+// Usage
+fetchUserData(123)
+    .then(data => {
+        // Handle success
+    })
+    .catch(error => {
+        // Handle any remaining errors
+    });</code></pre>
+
+                        <h3>Async/Await Error Handling</h3>
+                        <pre><code>async function loadUserProfile(userId) {
+    try {
+        // Multiple async operations
+        const user = await fetchUser(userId);
+        const posts = await fetchUserPosts(userId);
+        const followers = await fetchUserFollowers(userId);
+        
+        return {
+            user,
+            posts,
+            followers,
+            profileComplete: true
+        };
+    } catch (error) {
+        // Log for debugging
+        console.error("Profile loading failed:", error);
+        
+        // Return graceful fallback
+        return {
+            user: null,
+            posts: [],
+            followers: [],
+            profileComplete: false,
+            error: error.message
+        };
+    }
+}
+
+// Robust error handling with retries
+async function robustApiCall(url, options = {}, maxRetries = 3) {
+    let lastError;
+    
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+            const response = await fetch(url, options);
+            
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new NetworkError(
+                    errorData.message || `HTTP ${response.status}`,
+                    response.status
+                );
+            }
+            
+            return await response.json();
+        } catch (error) {
+            lastError = error;
+            
+            // Don't retry on certain errors
+            if (error instanceof NetworkError && error.statusCode < 500) {
+                throw error;
+            }
+            
+            if (attempt === maxRetries) {
+                throw new Error(`Max retries (${maxRetries}) exceeded. Last error: ${error.message}`);
+            }
+            
+            // Wait before retry (exponential backoff)
+            const delay = Math.pow(2, attempt) * 1000;
+            await new Promise(resolve => setTimeout(resolve, delay));
+            
+            console.warn(`Retry attempt ${attempt + 1}/${maxRetries} after ${delay}ms`);
+        }
+    }
+}</code></pre>
+
+                        <h2 id="debugging-techniques">Debugging Techniques</h2>
+                        <p>
+                            Những kỹ thuật debug hiệu quả:
+                        </p>
+
+                        <h3>Console Methods</h3>
+                        <pre><code>// Different console methods
+console.log("Regular log");
+console.info("Info message");
+console.warn("Warning message");
+console.error("Error message");
+
+// Grouped logs
+console.group("User Operations");
+console.log("Fetching user data...");
+console.log("Validating user...");
+console.groupEnd();
+
+// Conditional logging
+const DEBUG = true;
+DEBUG && console.log("Debug info");
+
+// Performance timing
+console.time("API Call");
+await fetchData();
+console.timeEnd("API Call");
+
+// Stack trace
+console.trace("Trace point reached");
+
+// Table format for objects/arrays
+const users = [
+    { name: "Duy Hậu", age: 22 },
+    { name: "Minh", age: 21 }
+];
+console.table(users);</code></pre>
+
+                        <h3>Error Monitoring</h3>
+                        <pre><code>// Global error handler
+window.addEventListener('error', (event) => {
+    console.error('Global error:', {
+        message: event.message,
+        filename: event.filename,
+        line: event.lineno,
+        column: event.colno,
+        error: event.error
+    });
+    
+    // Send to monitoring service
+    sendErrorToMonitoring({
+        message: event.message,
+        stack: event.error?.stack,
+        url: window.location.href,
+        userAgent: navigator.userAgent,
+        timestamp: new Date().toISOString()
+    });
+});
+
+// Unhandled promise rejections
+window.addEventListener('unhandledrejection', (event) => {
+    console.error('Unhandled promise rejection:', event.reason);
+    
+    // Prevent default browser behavior
+    event.preventDefault();
+    
+    // Send to monitoring
+    sendErrorToMonitoring({
+        type: 'unhandledrejection',
+        reason: event.reason,
+        promise: event.promise
+    });
+});
+
+// Custom error reporting
+class ErrorReporter {
+    static report(error, context = {}) {
+        const errorData = {
+            message: error.message,
+            stack: error.stack,
+            name: error.name,
+            context,
+            timestamp: new Date().toISOString(),
+            url: window.location.href,
+            userAgent: navigator.userAgent
+        };
+        
+        console.error('Error reported:', errorData);
+        
+        // Send to monitoring service
+        this.sendToService(errorData);
+    }
+    
+    static async sendToService(errorData) {
+        try {
+            await fetch('/api/errors', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(errorData)
+            });
+        } catch (sendError) {
+            console.error('Failed to send error report:', sendError);
+        }
+    }
+}
+
+// Usage
+try {
+    riskyOperation();
+} catch (error) {
+    ErrorReporter.report(error, {
+        action: 'riskyOperation',
+        userId: currentUser.id
+    });
+}</code></pre>
+
+                        <h2 id="best-practices">Best Practices</h2>
+
+                        <div class="highlight-box">
+                            <h4>💡 Error Handling Best Practices:</h4>
+                            <ul>
+                                <li><strong>Fail fast:</strong> Validate input sớm và throw errors ngay</li>
+                                <li><strong>Meaningful messages:</strong> Error messages rõ ràng, actionable</li>
+                                <li><strong>Graceful degradation:</strong> App vẫn hoạt động khi có lỗi</li>
+                                <li><strong>Log everything:</strong> Log errors để debugging</li>
+                                <li><strong>User-friendly:</strong> Hiển thị error messages dễ hiểu cho user</li>
+                                <li><strong>Recovery strategies:</strong> Có plan B khi operations fail</li>
+                                <li><strong>Monitor production:</strong> Track errors trong production</li>
+                            </ul>
+                        </div>
+
+                        <h3>Error Handling Patterns</h3>
+                        <pre><code>// Result pattern - Alternative to throwing
+class Result {
+    constructor(success, data, error) {
+        this.success = success;
+        this.data = data;
+        this.error = error;
+    }
+    
+    static ok(data) {
+        return new Result(true, data, null);
+    }
+    
+    static error(error) {
+        return new Result(false, null, error);
+    }
+    
+    isOk() {
+        return this.success;
+    }
+    
+    isError() {
+        return !this.success;
+    }
+}
+
+function safeDivide(a, b) {
+    if (typeof a !== 'number' || typeof b !== 'number') {
+        return Result.error(new Error("Arguments must be numbers"));
+    }
+    
+    if (b === 0) {
+        return Result.error(new Error("Division by zero"));
+    }
+    
+    return Result.ok(a / b);
+}
+
+// Usage
+const result = safeDivide(10, 2);
+if (result.isOk()) {
+    console.log("Result:", result.data);
+} else {
+    console.error("Error:", result.error.message);
+}</code></pre>
+
+                        <div class="error-example">
+                            <h5>❌ Tránh những lỗi thường gặp:</h5>
+                            <ul>
+                                <li>Catch errors nhưng không xử lý gì (silent failures)</li>
+                                <li>Throw generic errors không có context</li>
+                                <li>Không cleanup resources trong finally block</li>
+                                <li>Hiển thị technical error messages cho end users</li>
+                                <li>Không log errors đủ thông tin để debug</li>
+                            </ul>
+                        </div>
+
+                        <p>
+                            Error handling là kỹ năng quan trọng để tạo ra những ứng dụng robust và professional! 
+                            Errors không phải là kẻ thù mà là cơ hội để làm cho app của bạn tốt hơn. 
+                            Trong bài cuối cùng, chúng ta sẽ tổng kết với <strong>Best Practices</strong> - 
+                            những nguyên tắc vàng để viết JavaScript code chất lượng cao!
+                        </p>
+                    </div>
+
+                    <!-- Post Navigation -->
+                    <div class="post-navigation">
+                        <h4 class="mb-3"><i class="fas fa-compass me-2"></i>Điều hướng bài viết</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <a href="post7.html" class="nav-link-post">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-left"></i>
+                                    </div>
+                                    <div class="nav-text">
+                                        <h5>ES6+ Features</h5>
+                                        <p>Bài trước</p>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <a href="post9.html" class="nav-link-post">
+                                    <div class="nav-text text-end">
+                                        <h5>Best Practices</h5>
+                                        <p>Bài cuối cùng</p>
+                                    </div>
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 style="background: var(--primary-gradient);">
+                        Nguyễn Lê Duy Hậu
+                    </h5>
+                    <p class="text-muted mb-4">
+                        Sinh viên Công nghệ phần mềm - HUTECH<br>
+                        Đam mê chia sẻ kiến thức lập trình JavaScript
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="social-links mb-4">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fas fa-envelope"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr style="border-color: #333;">
+            <div class="text-center">
+                <p class="mb-0" style="opacity: 0.7;">
+                    &copy; 2024 Nguyễn Lê Duy Hậu. Được thiết kế với <i class="fas fa-heart text-danger"></i>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Table of contents
+        document.querySelectorAll('.toc a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(26, 26, 46, 0.95)';
+            } else {
+                navbar.style.background = 'var(--dark-bg)';
+            }
+        });
+
+        // Demo functions
+        function testJsonParsing() {
+            const jsonInput = document.getElementById('json-input').value || '{"name": "Duy Hậu"}';
+            const result = document.getElementById('error-result');
+            
+            try {
+                const parsed = JSON.parse(jsonInput);
+                if (!parsed.name) {
+                    throw new Error("Missing required field: name");
+                }
+                result.innerHTML = `<span class="text-success">✅ Success:</span> ${JSON.stringify(parsed, null, 2)}`;
+            } catch (error) {
+                if (error instanceof SyntaxError) {
+                    result.innerHTML = `<span class="text-danger">❌ SyntaxError:</span> ${error.message}`;
+                } else {
+                    result.innerHTML = `<span class="text-warning">⚠️ ValidationError:</span> ${error.message}`;
+                }
+            } finally {
+                console.log("JSON parsing attempt completed");
+            }
+        }
+
+        function testErrorThrow() {
+            const result = document.getElementById('error-result');
+            
+            try {
+                throw new TypeError("This is a custom TypeError for demonstration");
+            } catch (error) {
+                result.innerHTML = `
+                    <span class="text-danger">❌ ${error.name}:</span> ${error.message}<br>
+                    <small>Error type: ${error.constructor.name}</small>
+                `;
+            }
+        }
+
+        async function testAsyncError() {
+            const result = document.getElementById('error-result');
+            result.innerHTML = 'Testing async error...';
+            
+            try {
+                // Simulate async operation that fails
+                await new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        reject(new Error("Async operation failed"));
+                    }, 1000);
+                });
+            } catch (error) {
+                result.innerHTML = `<span class="text-danger">❌ Async Error:</span> ${error.message}`;
+            }
+        }
+
+        // Global error handler example
+        window.addEventListener('error', (event) => {
+            console.error('Global error caught:', {
+                message: event.message,
+                filename: event.filename,
+                line: event.lineno,
+                error: event.error
+            });
+        });
+    </script>
+</body>
+</html>

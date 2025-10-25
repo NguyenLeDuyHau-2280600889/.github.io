@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bắt đầu với JavaScript - Nguyễn Lê Duy Hậu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-bg: #1a1a2e;
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            padding-top: 76px;
+            scroll-behavior: smooth;
+            background: #f8f9fa;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--dark-bg) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500;
+            margin: 0 10px;
+            padding: 8px 16px !important;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: var(--primary-gradient);
+            color: white !important;
+            transform: translateY(-2px);
+        }
+
+        /* Article Header */
+        .article-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 100px 0 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .article-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/></svg>');
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .article-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .article-meta {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .article-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Article Content */
+        .article-content {
+            padding: 80px 0;
+        }
+
+        .content-wrapper {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 3rem;
+        }
+
+        .content-wrapper h2 {
+            color: #2c3e50;
+            font-weight: 700;
+            margin: 2rem 0 1rem;
+            font-size: 1.8rem;
+            position: relative;
+            padding-left: 1rem;
+        }
+
+        .content-wrapper h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+        }
+
+        .content-wrapper h3 {
+            color: #667eea;
+            font-weight: 600;
+            margin: 1.5rem 0 0.8rem;
+            font-size: 1.4rem;
+        }
+
+        .content-wrapper p {
+            color: #555;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .content-wrapper ul, .content-wrapper ol {
+            margin: 1.5rem 0;
+            padding-left: 2rem;
+        }
+
+        .content-wrapper li {
+            margin-bottom: 0.8rem;
+            color: #555;
+        }
+
+        .content-wrapper code {
+            background: #f8f9fa;
+            color: #e83e8c;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .content-wrapper pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .content-wrapper pre::before {
+            content: 'JavaScript';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: #4fd1c7;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .content-wrapper blockquote {
+            border-left: 4px solid var(--primary-gradient);
+            background: #f8f9fa;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-radius: 0 10px 10px 0;
+            font-style: italic;
+            color: #6c757d;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .highlight-box::before {
+            content: '💡';
+            font-size: 1.5rem;
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: white;
+            padding: 0 10px;
+        }
+
+        /* Navigation between posts */
+        .post-navigation {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 3rem;
+        }
+
+        .nav-link-post {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .nav-link-post:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .nav-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .nav-text h5 {
+            margin: 0;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .nav-text p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        /* Comments Section */
+        .comments-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .comments-title {
+            color: #2c3e50;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-bg);
+            color: white;
+            padding: 60px 0 30px;
+            margin-top: 5rem;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .article-title { font-size: 2rem; }
+            .content-wrapper { padding: 2rem 1.5rem; }
+            .article-meta { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-left: 4px solid var(--primary-gradient);
+        }
+
+        .toc h4 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .toc li {
+            margin-bottom: 0.5rem;
+        }
+
+        .toc a {
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .toc a:hover {
+            color: #764ba2;
+            padding-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-code me-2"></i>Duy Hậu Blog
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home me-1"></i>Trang Chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">
+                            <i class="fas fa-user me-1"></i>Về Tôi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="posts.html">
+                            <i class="fas fa-blog me-1"></i>Bài Viết
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <section class="article-header">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h1 class="article-title">Bắt đầu với JavaScript</h1>
+                    <div class="article-meta justify-content-center">
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>15 tháng 12, 2024</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>5 phút đọc</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-user"></i>
+                            <span>Nguyễn Lê Duy Hậu</span>
+                        </div>
+                    </div>
+                    <div class="article-tags justify-content-center">
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">Cơ bản</span>
+                        <span class="tag">Lập trình</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Article Content -->
+    <section class="article-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="content-wrapper">
+                        <p class="lead">
+                            Chào mừng bạn đến với bài viết đầu tiên trong series học JavaScript! 
+                            Trong bài này, chúng ta sẽ cùng khám phá những kiến thức cơ bản nhất 
+                            về JavaScript và những kinh nghiệm quý báu mà tôi đã tích lũy được trong 
+                            quá trình học.
+                        </p>
+
+                        <div class="toc">
+                            <h4><i class="fas fa-list me-2"></i>Nội dung bài viết</h4>
+                            <ul>
+                                <li><a href="#javascript-la-gi">JavaScript là gì?</a></li>
+                                <li><a href="#tai-sao-hoc-javascript">Tại sao nên học JavaScript?</a></li>
+                                <li><a href="#cach-bat-dau">Cách bắt đầu học JavaScript</a></li>
+                                <li><a href="#nhung-sai-lam-thuong-gap">Những sai lầm thường gặp</a></li>
+                                <li><a href="#loi-khuyen">Lời khuyên từ kinh nghiệm</a></li>
+                            </ul>
+                        </div>
+
+                        <h2 id="javascript-la-gi">JavaScript là gì?</h2>
+                        <p>
+                            JavaScript là một ngôn ngữ lập trình được tạo ra để làm cho các trang web trở nên 
+                            tương tác và động. Ban đầu, JavaScript chỉ chạy trên trình duyệt web, nhưng ngày nay 
+                            nó đã phát triển thành một ngôn ngữ mạnh mẽ có thể chạy ở cả phía server (với Node.js) 
+                            và trong các ứng dụng di động.
+                        </p>
+
+                        <div class="highlight-box">
+                            <strong>Điều thú vị:</strong> JavaScript được tạo ra chỉ trong 10 ngày bởi Brendan Eich 
+                            vào năm 1995, và ngày nay nó là một trong những ngôn ngữ lập trình phổ biến nhất thế giới!
+                        </div>
+
+                        <h3>Đặc điểm nổi bật của JavaScript:</h3>
+                        <ul>
+                            <li><strong>Dễ học:</strong> Cú pháp đơn giản, phù hợp cho người mới bắt đầu</li>
+                            <li><strong>Linh hoạt:</strong> Có thể làm frontend, backend, mobile app</li>
+                            <li><strong>Cộng đồng lớn:</strong> Rất nhiều tài liệu và thư viện hỗ trợ</li>
+                            <li><strong>Không cần cài đặt:</strong> Chạy ngay trên trình duyệt</li>
+                        </ul>
+
+                        <h2 id="tai-sao-hoc-javascript">Tại sao nên học JavaScript?</h2>
+                        <p>
+                            Khi tôi mới bắt đầu học lập trình, tôi đã có rất nhiều lựa chọn: Python, Java, C++... 
+                            Nhưng tôi đã chọn JavaScript và đây là những lý do:
+                        </p>
+
+                        <blockquote>
+                            "JavaScript không chỉ là ngôn ngữ của web, mà còn là cánh cửa mở ra thế giới 
+                            lập trình đầy thú vị!" - Kinh nghiệm cá nhân
+                        </blockquote>
+
+                        <ol>
+                            <li><strong>Tính thực tiễn cao:</strong> Hầu hết các website hiện tại đều sử dụng JavaScript</li>
+                            <li><strong>Cơ hội việc làm:</strong> Nhu cầu tuyển dụng JavaScript developer rất cao</li>
+                            <li><strong>Học một lần, dùng nhiều nơi:</strong> Web, mobile, desktop, thậm chí IoT</li>
+                            <li><strong>Ecosystem phong phú:</strong> React, Vue, Angular, Node.js...</li>
+                        </ol>
+
+                        <h2 id="cach-bat-dau">Cách bắt đầu học JavaScript</h2>
+                        <p>
+                            Dựa trên kinh nghiệm của bản thân, tôi khuyên bạn nên học theo lộ trình sau:
+                        </p>
+
+                        <h3>Bước 1: Nắm vững kiến thức cơ bản</h3>
+                        <p>Trước tiên, bạn cần hiểu những khái niệm cơ bản:</p>
+                        <ul>
+                            <li>Biến (Variables) và kiểu dữ liệu</li>
+                            <li>Hàm (Functions)</li>
+                            <li>Vòng lặp (Loops)</li>
+                            <li>Điều kiện (Conditionals)</li>
+                        </ul>
+
+                        <h3>Bước 2: Thực hành với DOM</h3>
+                        <p>Bắt đầu tạo những tương tác đơn giản trên trang web:</p>
+                        <pre><code>// Ví dụ: Thay đổi nội dung khi click button
+document.getElementById('myButton').addEventListener('click', function() {
+    document.getElementById('myText').innerHTML = 'Hello JavaScript!';
+});</code></pre>
+
+                        <h3>Bước 3: Học các khái niệm nâng cao</h3>
+                        <ul>
+                            <li>Closures và Scope</li>
+                            <li>Async/Await và Promises</li>
+                            <li>ES6+ features</li>
+                            <li>Module system</li>
+                        </ul>
+
+                        <h2 id="nhung-sai-lam-thuong-gap">Những sai lầm thường gặp khi học JavaScript</h2>
+                        <p>
+                            Trong quá trình học, tôi đã mắc phải không ít sai lầm. Chia sẻ để bạn tránh được:
+                        </p>
+
+                        <h3>1. Bỏ qua kiến thức cơ bản</h3>
+                        <p>
+                            Nhiều bạn muốn học ngay React, Vue mà chưa hiểu rõ JavaScript vanilla. 
+                            Điều này giống như học chạy mà chưa biết đi vậy!
+                        </p>
+
+                        <h3>2. Không thực hành đủ</h3>
+                        <p>
+                            Đọc tài liệu thôi là chưa đủ. Hãy code, code và code! Mỗi ngày ít nhất 
+                            30 phút thực hành sẽ giúp bạn tiến bộ nhanh chóng.
+                        </p>
+
+                        <h3>3. Sợ gặp lỗi (bug)</h3>
+                        <p>
+                            Bug là bạn của lập trình viên! Đừng sợ lỗi, hãy học cách debug và 
+                            hiểu tại sao lỗi xảy ra.
+                        </p>
+
+                        <h2 id="loi-khuyen">Lời khuyên từ kinh nghiệm cá nhân</h2>
+                        <div class="highlight-box">
+                            <h4>💡 Tips quan trọng nhất:</h4>
+                            <p>
+                                <strong>Kiên nhẫn và đều đặn:</strong> Học lập trình giống như tập gym, 
+                                cần kiên trì mới có kết quả. Thà học ít mỗi ngày còn hơn học nhiều 
+                                một lần rồi bỏ cuộc.
+                            </p>
+                        </div>
+
+                        <h3>Tài nguyên học tập tôi khuyên dùng:</h3>
+                        <ul>
+                            <li><strong>MDN Web Docs:</strong> Tài liệu chính thức và đầy đủ nhất</li>
+                            <li><strong>FreeCodeCamp:</strong> Khóa học miễn phí với bài tập thực hành</li>
+                            <li><strong>JavaScript.info:</strong> Hướng dẫn chi tiết từ cơ bản đến nâng cao</li>
+                            <li><strong>Codepen:</strong> Nền tảng để thực hành và chia sẻ code</li>
+                        </ul>
+
+                        <h3>Lộ trình học trong 3 tháng đầu:</h3>
+                        <ol>
+                            <li><strong>Tháng 1:</strong> Nắm vững syntax và các khái niệm cơ bản</li>
+                            <li><strong>Tháng 2:</strong> Thực hành DOM manipulation và events</li>
+                            <li><strong>Tháng 3:</strong> Làm dự án nhỏ và học async programming</li>
+                        </ol>
+
+                        <blockquote>
+                            "Đừng so sánh tiến độ học của mình với người khác. Mỗi người có một tốc độ 
+                            học khác nhau. Quan trọng là bạn tiến bộ mỗi ngày!"
+                        </blockquote>
+
+                        <p>
+                            Hành trình học JavaScript của tôi đã bắt đầu từ những dòng code đơn giản nhất. 
+                            Ngày nay, tôi có thể tự tin tạo ra những ứng dụng web tương tác phức tạp. 
+                            Tôi tin rằng bạn cũng có thể làm được điều tương tự nếu kiên trì và đam mê!
+                        </p>
+
+                        <p>
+                            Trong bài viết tiếp theo, chúng ta sẽ đi sâu vào <strong>"Biến và Kiểu dữ liệu"</strong> 
+                            - những khái niệm nền tảng mà bạn cần hiểu thật kỹ. Hãy theo dõi blog để không bỏ lỡ nhé!
+                        </p>
+                    </div>
+
+                    <!-- Post Navigation -->
+                    <div class="post-navigation">
+                        <h4 class="mb-3"><i class="fas fa-compass me-2"></i>Bài viết khác</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <a href="posts.html" class="nav-link-post">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-left"></i>
+                                    </div>
+                                    <div class="nav-text">
+                                        <h5>Tất cả bài viết</h5>
+                                        <p>Xem danh sách đầy đủ</p>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <a href="post2.html" class="nav-link-post">
+                                    <div class="nav-text text-end">
+                                        <h5>Biến và Kiểu dữ liệu</h5>
+                                        <p>Bài tiếp theo</p>
+                                    </div>
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comments Section -->
+                    <div class="comments-section">
+                        <h4 class="comments-title">
+                            <i class="fas fa-comments"></i>
+                            Chia sẻ ý kiến của bạn
+                        </h4>
+                        <p class="text-muted">
+                            Bạn có câu hỏi gì về JavaScript hoặc muốn chia sẻ kinh nghiệm học tập? 
+                            Hãy để lại comment hoặc liên hệ với tôi qua email: 
+                            <strong>duyhau.dev@gmail.com</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 style="background: var(--primary-gradient);">
+                        Nguyễn Lê Duy Hậu
+                    </h5>
+                    <p class="text-muted mb-4">
+                        Sinh viên Công nghệ phần mềm - HUTECH<br>
+                        Đam mê chia sẻ kiến thức lập trình JavaScript
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="social-links mb-4">
+                        <a href="#" title="GitHub">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="#" title="LinkedIn">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        <a href="#" title="Email">
+                            <i class="fas fa-envelope"></i>
+                        </a>
+                        <a href="#" title="Facebook">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <hr style="border-color: #333;">
+            <div class="text-center">
+                <p class="mb-0" style="opacity: 0.7;">
+                    &copy; 2024 Nguyễn Lê Duy Hậu. Được thiết kế với <i class="fas fa-heart text-danger"></i>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Smooth scrolling for table of contents
+        document.querySelectorAll('.toc a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar background on scroll
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(26, 26, 46, 0.95)';
+            } else {
+                navbar.style.background = 'var(--dark-bg)';
+            }
+        });
+
+        // Reading progress indicator
+        window.addEventListener('scroll', function() {
+            const article = document.querySelector('.content-wrapper');
+            const articleTop = article.offsetTop;
+            const articleHeight = article.offsetHeight;
+            const windowHeight = window.innerHeight;
+            const scrollTop = window.scrollY;
+            
+            const progress = Math.max(0, Math.min(100, 
+                ((scrollTop - articleTop + windowHeight) / articleHeight) * 100
+            ));
+            
+            // You can add a progress bar here if needed
+        });
+    </script>
+</body>
+</html>

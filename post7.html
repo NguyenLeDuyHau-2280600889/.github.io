@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ES6+ Features - Nguyễn Lê Duy Hậu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-bg: #1a1a2e;
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8; padding-top: 76px; scroll-behavior: smooth; background: #f8f9fa;
+        }
+
+        .navbar {
+            background: var(--dark-bg) !important; backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem; font-weight: 700; background: var(--primary-gradient);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500; margin: 0 10px; padding: 8px 16px !important;
+            border-radius: 20px; transition: all 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: var(--primary-gradient); color: white !important; transform: translateY(-2px);
+        }
+
+        .article-header {
+            background: var(--secondary-gradient); color: white; padding: 100px 0 60px;
+            position: relative; overflow: hidden;
+        }
+
+        .article-header::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/></svg>');
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .article-title { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; }
+        
+        .article-meta {
+            display: flex; gap: 2rem; align-items: center; margin-bottom: 2rem; flex-wrap: wrap;
+        }
+
+        .meta-item { display: flex; align-items: center; gap: 0.5rem; opacity: 0.9; }
+        
+        .tag {
+            background: rgba(255,255,255,0.2); color: white; padding: 5px 15px;
+            border-radius: 20px; font-size: 0.9rem; font-weight: 500;
+        }
+
+        .article-content { padding: 80px 0; }
+        
+        .content-wrapper {
+            background: white; border-radius: 20px; padding: 3rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .content-wrapper h2 {
+            color: #2c3e50; font-weight: 700; margin: 2rem 0 1rem;
+            font-size: 1.8rem; position: relative; padding-left: 1rem;
+        }
+
+        .content-wrapper h2::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 4px; background: var(--secondary-gradient); border-radius: 2px;
+        }
+
+        .content-wrapper h3 {
+            color: #f093fb; font-weight: 600; margin: 1.5rem 0 0.8rem; font-size: 1.4rem;
+        }
+
+        .content-wrapper p { color: #555; margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .content-wrapper ul, .content-wrapper ol { margin: 1.5rem 0; padding-left: 2rem; }
+        .content-wrapper li { margin-bottom: 0.8rem; color: #555; }
+
+        .content-wrapper code {
+            background: #f8f9fa; color: #e83e8c; padding: 3px 8px;
+            border-radius: 5px; font-family: 'Monaco', 'Courier New', monospace; font-size: 0.9em;
+        }
+
+        .content-wrapper pre {
+            background: #2d3748; color: #e2e8f0; padding: 1.5rem;
+            border-radius: 10px; overflow-x: auto; margin: 2rem 0; position: relative;
+        }
+
+        .demo-box {
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.1), rgba(245, 87, 108, 0.1));
+            border: 2px solid rgba(240, 147, 251, 0.3);
+            border-radius: 15px; padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .demo-box::before {
+            content: '🎮 Demo'; position: absolute; top: -12px; left: 20px;
+            background: white; padding: 0 15px; color: #f093fb;
+            font-weight: 600; font-size: 0.9rem;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.1), rgba(245, 87, 108, 0.1));
+            border: 1px solid rgba(240, 147, 251, 0.2); border-radius: 15px;
+            padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .highlight-box::before {
+            content: '💡'; font-size: 1.5rem; position: absolute;
+            top: -10px; left: 20px; background: white; padding: 0 10px;
+        }
+
+        .toc {
+            background: rgba(240, 147, 251, 0.1); border-radius: 15px;
+            padding: 1.5rem; margin: 2rem 0; border-left: 4px solid var(--secondary-gradient);
+        }
+
+        .toc h4 { color: #2c3e50; margin-bottom: 1rem; font-size: 1.2rem; }
+        .toc ul { list-style: none; padding: 0; }
+        .toc li { margin-bottom: 0.5rem; }
+        .toc a {
+            color: #f093fb; text-decoration: none; transition: all 0.3s ease;
+        }
+        .toc a:hover { color: #f5576c; padding-left: 10px; }
+
+        .post-navigation {
+            background: white; border-radius: 20px; padding: 2rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .nav-link-post {
+            display: flex; align-items: center; gap: 1rem; padding: 1rem;
+            border-radius: 10px; text-decoration: none; transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .nav-link-post:hover {
+            background: rgba(240, 147, 251, 0.1); border-color: #f093fb; transform: translateX(5px);
+        }
+
+        .nav-icon {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--secondary-gradient); display: flex;
+            align-items: center; justify-content: center; color: white;
+        }
+
+        .nav-text h5 { margin: 0; color: #2c3e50; font-weight: 600; }
+        .nav-text p { margin: 0; color: #6c757d; font-size: 0.9rem; }
+
+        .footer {
+            background: var(--dark-bg); color: white;
+            padding: 60px 0 30px; margin-top: 5rem;
+        }
+
+        .social-links a {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--primary-gradient); color: white;
+            text-decoration: none; margin: 0 10px; transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .article-title { font-size: 2rem; }
+            .content-wrapper { padding: 2rem 1.5rem; }
+            .article-meta { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        }
+
+        .feature-comparison {
+            background: #f8f9fa; border-radius: 10px; padding: 1rem;
+            margin: 1rem 0; border-left: 4px solid #f093fb;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-code me-2"></i>Duy Hậu Blog
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home me-1"></i>Trang Chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">
+                            <i class="fas fa-user me-1"></i>Về Tôi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="posts.html">
+                            <i class="fas fa-blog me-1"></i>Bài Viết
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <section class="article-header">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h1 class="article-title">ES6+ Features - JavaScript Hiện Đại</h1>
+                    <div class="article-meta justify-content-center">
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>21 tháng 12, 2024</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>11 phút đọc</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-user"></i>
+                            <span>Nguyễn Lê Duy Hậu</span>
+                        </div>
+                    </div>
+                    <div class="article-tags justify-content-center">
+                        <span class="tag">ES6+</span>
+                        <span class="tag">Modern JS</span>
+                        <span class="tag">Advanced</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Article Content -->
+    <section class="article-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="content-wrapper">
+                        <p class="lead">
+                            ES6 (ES2015) đã cách mạng hóa JavaScript! Từ arrow functions, destructuring đến modules - 
+                            những tính năng này giúp code trở nên ngắn gọn, dễ đọc và mạnh mẽ hơn. 
+                            Hãy cùng khám phá những "superpower" của JavaScript hiện đại!
+                        </p>
+
+                        <div class="toc">
+                            <h4><i class="fas fa-list me-2"></i>Nội dung bài viết</h4>
+                            <ul>
+                                <li><a href="#arrow-functions">Arrow Functions</a></li>
+                                <li><a href="#destructuring">Destructuring</a></li>
+                                <li><a href="#template-literals">Template Literals</a></li>
+                                <li><a href="#spread-rest">Spread & Rest Operators</a></li>
+                                <li><a href="#modules">Modules</a></li>
+                                <li><a href="#new-methods">Array & Object Methods</a></li>
+                                <li><a href="#classes">Classes</a></li>
+                            </ul>
+                        </div>
+
+                        <h2 id="arrow-functions">Arrow Functions</h2>
+                        <p>
+                            Arrow functions làm cho code ngắn gọn hơn và giải quyết vấn đề <code>this</code> binding!
+                        </p>
+
+                        <div class="feature-comparison">
+                            <h5>ES5 vs ES6+</h5>
+                            <pre><code>// ES5 - Old way
+function add(a, b) {
+    return a + b;
+}
+
+var numbers = [1, 2, 3];
+var doubled = numbers.map(function(num) {
+    return num * 2;
+});
+
+// ES6+ - Modern way
+const add = (a, b) => a + b;
+
+const numbers = [1, 2, 3];
+const doubled = numbers.map(num => num * 2);</code></pre>
+                        </div>
+
+                        <h3>Các dạng Arrow Functions</h3>
+                        <pre><code>// Không parameters
+const greet = () => console.log("Hello!");
+
+// Một parameter (không cần ngoặc đơn)
+const square = x => x * x;
+
+// Nhiều parameters
+const multiply = (a, b) => a * b;
+
+// Function body nhiều dòng
+const complexCalculation = (a, b) => {
+    const sum = a + b;
+    const product = a * b;
+    return { sum, product };
+};
+
+// Return object (cần ngoặc đơn)
+const createUser = name => ({ name, active: true });</code></pre>
+
+                        <h3>This Binding</h3>
+                        <pre><code>class Timer {
+    constructor() {
+        this.seconds = 0;
+    }
+    
+    // ES5 - this binding problem
+    startOld() {
+        var self = this; // Hack to preserve this
+        setInterval(function() {
+            self.seconds++;
+            console.log(self.seconds);
+        }, 1000);
+    }
+    
+    // ES6+ - Arrow function preserves this
+    start() {
+        setInterval(() => {
+            this.seconds++; // this refers to Timer instance
+            console.log(this.seconds);
+        }, 1000);
+    }
+}</code></pre>
+
+                        <h2 id="destructuring">Destructuring</h2>
+                        <p>
+                            Destructuring giúp "extract" values từ arrays và objects một cách elegant!
+                        </p>
+
+                        <h3>Array Destructuring</h3>
+                        <pre><code>// Basic destructuring
+const colors = ['red', 'green', 'blue'];
+const [first, second, third] = colors;
+console.log(first); // 'red'
+
+// Skip elements
+const [primary, , tertiary] = colors;
+console.log(primary, tertiary); // 'red', 'blue'
+
+// Default values
+const [a, b, c, d = 'yellow'] = colors;
+console.log(d); // 'yellow'
+
+// Rest operator
+const [head, ...tail] = colors;
+console.log(head); // 'red'
+console.log(tail); // ['green', 'blue']
+
+// Swapping variables
+let x = 1, y = 2;
+[x, y] = [y, x];
+console.log(x, y); // 2, 1</code></pre>
+
+                        <h3>Object Destructuring</h3>
+                        <pre><code>const student = {
+    name: 'Duy Hậu',
+    age: 22,
+    university: 'HUTECH',
+    major: 'Software Engineering'
+};
+
+// Basic destructuring
+const { name, age } = student;
+console.log(name, age); // 'Duy Hậu', 22
+
+// Rename variables
+const { name: fullName, university: school } = student;
+console.log(fullName, school); // 'Duy Hậu', 'HUTECH'
+
+// Default values
+const { name, gpa = 3.5 } = student;
+console.log(gpa); // 3.5
+
+// Nested destructuring
+const user = {
+    id: 1,
+    profile: {
+        name: 'Duy Hậu',
+        contact: {
+            email: 'duyhau@hutech.edu.vn'
+        }
+    }
+};
+
+const { profile: { name, contact: { email } } } = user;
+console.log(name, email); // 'Duy Hậu', 'duyhau@hutech.edu.vn'</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Destructuring Demo</h4>
+                            <button class="btn btn-primary" onclick="testDestructuring()">Test Destructuring</button>
+                            <div id="destructuring-result" class="mt-3 p-2 bg-light rounded">
+                                Kết quả sẽ hiển thị ở đây...
+                            </div>
+                        </div>
+
+                        <h2 id="template-literals">Template Literals</h2>
+                        <p>Template literals giúp string interpolation và multiline strings trở nên dễ dàng!</p>
+
+                        <pre><code>// ES5 way
+var name = 'Duy Hậu';
+var age = 22;
+var message = 'Hello, my name is ' + name + ' and I am ' + age + ' years old.';
+
+// ES6+ way
+const name = 'Duy Hậu';
+const age = 22;
+const message = `Hello, my name is ${name} and I am ${age} years old.`;
+
+// Multiline strings
+const poem = `
+    Roses are red,
+    Violets are blue,
+    JavaScript is awesome,
+    And so are you!
+`;
+
+// Expression evaluation
+const a = 5, b = 10;
+const result = `The sum of ${a} and ${b} is ${a + b}`;
+
+// Function calls
+const formatCurrency = amount => `$${amount.toFixed(2)}`;
+const price = 19.99;
+const display = `Price: ${formatCurrency(price)}`;</code></pre>
+
+                        <h3>Tagged Templates</h3>
+                        <pre><code>function highlight(strings, ...values) {
+    return strings.reduce((result, string, i) => {
+        const value = values[i] ? `<mark>${values[i]}</mark>` : '';
+        return result + string + value;
+    }, '');
+}
+
+const name = 'JavaScript';
+const year = 2024;
+const html = highlight`Learning ${name} in ${year} is exciting!`;
+// "Learning <mark>JavaScript</mark> in <mark>2024</mark> is exciting!"</code></pre>
+
+                        <h2 id="spread-rest">Spread & Rest Operators (...)</h2>
+                        <p>Cùng một syntax nhưng hai công dụng khác nhau!</p>
+
+                        <h3>Spread Operator - "Mở rộng"</h3>
+                        <pre><code>// Array spreading
+const arr1 = [1, 2, 3];
+const arr2 = [4, 5, 6];
+const combined = [...arr1, ...arr2]; // [1, 2, 3, 4, 5, 6]
+
+// Object spreading
+const user = { name: 'Duy Hậu', age: 22 };
+const student = { ...user, university: 'HUTECH' };
+// { name: 'Duy Hậu', age: 22, university: 'HUTECH' }
+
+// Function arguments
+const numbers = [1, 2, 3, 4, 5];
+console.log(Math.max(...numbers)); // 5
+
+// Copy arrays/objects (shallow)
+const originalArray = [1, 2, 3];
+const copiedArray = [...originalArray];
+
+const originalObject = { a: 1, b: 2 };
+const copiedObject = { ...originalObject };</code></pre>
+
+                        <h3>Rest Operator - "Thu gom"</h3>
+                        <pre><code>// Function parameters
+function sum(...numbers) {
+    return numbers.reduce((total, num) => total + num, 0);
+}
+console.log(sum(1, 2, 3, 4, 5)); // 15
+
+// Array destructuring
+const [first, second, ...rest] = [1, 2, 3, 4, 5];
+console.log(rest); // [3, 4, 5]
+
+// Object destructuring
+const { name, age, ...otherProps } = {
+    name: 'Duy Hậu',
+    age: 22,
+    university: 'HUTECH',
+    major: 'Software Engineering'
+};
+console.log(otherProps); // { university: 'HUTECH', major: 'Software Engineering' }</code></pre>
+
+                        <h2 id="modules">Modules</h2>
+                        <p>ES6 modules giúp tổ chức code tốt hơn và tái sử dụng hiệu quả!</p>
+
+                        <h3>Export/Import</h3>
+                        <pre><code>// math.js - Module export
+export const PI = 3.14159;
+
+export function add(a, b) {
+    return a + b;
+}
+
+export class Calculator {
+    multiply(a, b) {
+        return a * b;
+    }
+}
+
+// Default export
+export default function subtract(a, b) {
+    return a - b;
+}
+
+// utils.js - Import
+import subtract, { PI, add, Calculator } from './math.js';
+import * as MathUtils from './math.js';
+
+console.log(PI); // 3.14159
+console.log(add(2, 3)); // 5
+console.log(subtract(5, 2)); // 3
+
+const calc = new Calculator();
+console.log(calc.multiply(4, 5)); // 20</code></pre>
+
+                        <h3>Dynamic Imports</h3>
+                        <pre><code>// Dynamic import - ES2020
+async function loadMath() {
+    const { add, multiply } = await import('./math.js');
+    console.log(add(2, 3)); // 5
+}
+
+// Conditional import
+if (user.isAdvanced) {
+    const advancedMath = await import('./advanced-math.js');
+    advancedMath.complexCalculation();
+}</code></pre>
+
+                        <h2 id="new-methods">Array & Object Methods</h2>
+
+                        <h3>Array Methods</h3>
+                        <pre><code>const numbers = [1, 2, 3, 4, 5];
+
+// find & findIndex
+const found = numbers.find(num => num > 3); // 4
+const foundIndex = numbers.findIndex(num => num > 3); // 3
+
+// includes
+console.log(numbers.includes(3)); // true
+
+// Array.from
+const arrayLike = { 0: 'a', 1: 'b', 2: 'c', length: 3 };
+const realArray = Array.from(arrayLike); // ['a', 'b', 'c']
+
+// Array.of
+const newArray = Array.of(1, 2, 3); // [1, 2, 3]
+
+// flat & flatMap (ES2019)
+const nested = [1, [2, 3], [4, [5, 6]]];
+console.log(nested.flat()); // [1, 2, 3, 4, [5, 6]]
+console.log(nested.flat(2)); // [1, 2, 3, 4, 5, 6]</code></pre>
+
+                        <h3>Object Methods</h3>
+                        <pre><code>const obj = { a: 1, b: 2, c: 3 };
+
+// Object.keys, values, entries
+console.log(Object.keys(obj)); // ['a', 'b', 'c']
+console.log(Object.values(obj)); // [1, 2, 3]
+console.log(Object.entries(obj)); // [['a', 1], ['b', 2], ['c', 3]]
+
+// Object.assign
+const target = { a: 1 };
+const source = { b: 2, c: 3 };
+const result = Object.assign(target, source); // { a: 1, b: 2, c: 3 }
+
+// Object.fromEntries (ES2019)
+const entries = [['name', 'Duy Hậu'], ['age', 22]];
+const obj2 = Object.fromEntries(entries); // { name: 'Duy Hậu', age: 22 }</code></pre>
+
+                        <div class="demo-box">
+                            <h4>ES6+ Methods Demo</h4>
+                            <button class="btn btn-success" onclick="testArrayMethods()">Test Array Methods</button>
+                            <button class="btn btn-info" onclick="testObjectMethods()">Test Object Methods</button>
+                            <div id="methods-result" class="mt-3 p-2 bg-light rounded">
+                                Click buttons để test methods...
+                            </div>
+                        </div>
+
+                        <h2 id="classes">Classes</h2>
+                        <p>ES6 Classes cung cấp syntax sugar cho prototype-based inheritance!</p>
+
+                        <pre><code>// ES6 Class
+class Student {
+    // Constructor
+    constructor(name, age, university) {
+        this.name = name;
+        this.age = age;
+        this.university = university;
+        this.grades = [];
+    }
+    
+    // Instance method
+    introduce() {
+        return `Xin chào! Tôi là ${this.name}, ${this.age} tuổi, học tại ${this.university}`;
+    }
+    
+    // Method
+    addGrade(subject, score) {
+        this.grades.push({ subject, score });
+    }
+    
+    // Getter
+    get gpa() {
+        if (this.grades.length === 0) return 0;
+        const total = this.grades.reduce((sum, grade) => sum + grade.score, 0);
+        return (total / this.grades.length).toFixed(2);
+    }
+    
+    // Setter
+    set nickname(name) {
+        this._nickname = name.toUpperCase();
+    }
+    
+    get nickname() {
+        return this._nickname;
+    }
+    
+    // Static method
+    static createHutechStudent(name, age) {
+        return new Student(name, age, 'HUTECH');
+    }
+}
+
+// Inheritance
+class SoftwareEngineeringStudent extends Student {
+    constructor(name, age) {
+        super(name, age, 'HUTECH');
+        this.major = 'Software Engineering';
+        this.programmingLanguages = [];
+    }
+    
+    // Override method
+    introduce() {
+        return super.introduce() + `, chuyên ngành ${this.major}`;
+    }
+    
+    // New method
+    addProgrammingLanguage(language) {
+        this.programmingLanguages.push(language);
+    }
+}
+
+// Usage
+const student = Student.createHutechStudent('Duy Hậu', 22);
+student.addGrade('JavaScript', 9.5);
+student.addGrade('React', 9.0);
+console.log(student.introduce());
+console.log('GPA:', student.gpa);
+
+const swe_student = new SoftwareEngineeringStudent('Minh', 21);
+swe_student.addProgrammingLanguage('JavaScript');
+swe_student.addProgrammingLanguage('Python');
+console.log(swe_student.introduce());</code></pre>
+
+                        <h3>Private Fields (ES2022)</h3>
+                        <pre><code>class BankAccount {
+    // Private fields
+    #balance = 0;
+    #accountNumber;
+    
+    constructor(accountNumber) {
+        this.#accountNumber = accountNumber;
+    }
+    
+    // Public method
+    deposit(amount) {
+        if (amount > 0) {
+            this.#balance += amount;
+            return this.#balance;
+        }
+        throw new Error('Amount must be positive');
+    }
+    
+    // Private method
+    #validateWithdrawal(amount) {
+        return amount > 0 && amount <= this.#balance;
+    }
+    
+    withdraw(amount) {
+        if (this.#validateWithdrawal(amount)) {
+            this.#balance -= amount;
+            return this.#balance;
+        }
+        throw new Error('Invalid withdrawal');
+    }
+    
+    get balance() {
+        return this.#balance;
+    }
+}
+
+const account = new BankAccount('123456789');
+account.deposit(1000);
+console.log(account.balance); // 1000
+// console.log(account.#balance); // SyntaxError: Private field</code></pre>
+
+                        <div class="highlight-box">
+                            <h4>💡 ES6+ Best Practices:</h4>
+                            <ul>
+                                <li><strong>Use const/let:</strong> Tránh var, ưu tiên const > let</li>
+                                <li><strong>Arrow functions:</strong> Sử dụng cho callbacks và short functions</li>
+                                <li><strong>Destructuring:</strong> Làm code clean hơn khi extract data</li>
+                                <li><strong>Template literals:</strong> Thay thế string concatenation</li>
+                                <li><strong>Spread operator:</strong> Copy arrays/objects an toàn</li>
+                                <li><strong>Modules:</strong> Tổ chức code theo modules nhỏ</li>
+                                <li><strong>Classes:</strong> Sử dụng cho OOP, nhưng hiểu prototype</li>
+                            </ul>
+                        </div>
+
+                        <p>
+                            ES6+ đã biến JavaScript thành một ngôn ngữ hiện đại và mạnh mẽ! 
+                            Những tính năng này không chỉ làm code ngắn gọn mà còn tăng tính readable và maintainable. 
+                            Trong bài tiếp theo, chúng ta sẽ học về <strong>Error Handling</strong> - 
+                            cách xử lý lỗi chuyên nghiệp để tạo ra những ứng dụng robust!
+                        </p>
+                    </div>
+
+                    <!-- Post Navigation -->
+                    <div class="post-navigation">
+                        <h4 class="mb-3"><i class="fas fa-compass me-2"></i>Điều hướng bài viết</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <a href="post6.html" class="nav-link-post">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-left"></i>
+                                    </div>
+                                    <div class="nav-text">
+                                        <h5>Async/Await và Promise</h5>
+                                        <p>Bài trước</p>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <a href="post8.html" class="nav-link-post">
+                                    <div class="nav-text text-end">
+                                        <h5>Error Handling</h5>
+                                        <p>Bài tiếp theo</p>
+                                    </div>
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 style="background: var(--primary-gradient); ">
+                        Nguyễn Lê Duy Hậu
+                    </h5>
+                    <p class="text-muted mb-4">
+                        Sinh viên Công nghệ phần mềm - HUTECH<br>
+                        Đam mê chia sẻ kiến thức lập trình JavaScript
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="social-links mb-4">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fas fa-envelope"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr style="border-color: #333;">
+            <div class="text-center">
+                <p class="mb-0" style="opacity: 0.7;">
+                    &copy; 2024 Nguyễn Lê Duy Hậu. Được thiết kế với <i class="fas fa-heart text-danger"></i>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Table of contents
+        document.querySelectorAll('.toc a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(26, 26, 46, 0.95)';
+            } else {
+                navbar.style.background = 'var(--dark-bg)';
+            }
+        });
+
+        // Demo functions
+        function testDestructuring() {
+            const student = {
+                name: 'Duy Hậu',
+                age: 22,
+                university: 'HUTECH',
+                subjects: ['JavaScript', 'React', 'Node.js']
+            };
+
+            const { name, age, subjects: [firstSubject, ...otherSubjects] } = student;
+            
+            const colors = ['red', 'green', 'blue'];
+            const [primary, ...secondary] = colors;
+
+            document.getElementById('destructuring-result').innerHTML = `
+                <strong>Object Destructuring:</strong><br>
+                Name: ${name}, Age: ${age}<br>
+                First Subject: ${firstSubject}<br>
+                Other Subjects: ${otherSubjects.join(', ')}<br><br>
+                
+                <strong>Array Destructuring:</strong><br>
+                Primary Color: ${primary}<br>
+                Secondary Colors: ${secondary.join(', ')}
+            `;
+        }
+
+        function testArrayMethods() {
+            const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            
+            const found = numbers.find(num => num > 5);
+            const foundIndex = numbers.findIndex(num => num > 5);
+            const includes = numbers.includes(5);
+            
+            const nested = [1, [2, 3], [4, [5, 6]]];
+            const flattened = nested.flat(2);
+
+            document.getElementById('methods-result').innerHTML = `
+                <strong>Array Methods Results:</strong><br>
+                Find (>5): ${found}<br>
+                FindIndex (>5): ${foundIndex}<br>
+                Includes 5: ${includes}<br>
+                Nested: [${nested.map(arr => Array.isArray(arr) ? `[${arr}]` : arr).join(', ')}]<br>
+                Flattened: [${flattened.join(', ')}]
+            `;
+        }
+
+        function testObjectMethods() {
+            const student = { name: 'Duy Hậu', age: 22, university: 'HUTECH' };
+            
+            const keys = Object.keys(student);
+            const values = Object.values(student);
+            const entries = Object.entries(student);
+            
+            const newObj = Object.fromEntries([['major', 'Software Engineering'], ['year', 2024]]);
+            const combined = Object.assign({}, student, newObj);
+
+            document.getElementById('methods-result').innerHTML = `
+                <strong>Object Methods Results:</strong><br>
+                Keys: [${keys.join(', ')}]<br>
+                Values: [${values.join(', ')}]<br>
+                Entries: ${JSON.stringify(entries)}<br>
+                Combined: ${JSON.stringify(combined)}
+            `;
+        }
+    </script>
+</body>
+</html>

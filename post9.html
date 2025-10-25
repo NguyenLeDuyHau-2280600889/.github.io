@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Best Practices - Nguyễn Lê Duy Hậu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            --gold-gradient: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+            --dark-bg: #1a1a2e;
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8; padding-top: 76px; scroll-behavior: smooth; background: #f8f9fa;
+        }
+
+        .navbar {
+            background: var(--dark-bg) !important; backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem; font-weight: 700; background: var(--primary-gradient);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500; margin: 0 10px; padding: 8px 16px !important;
+            border-radius: 20px; transition: all 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: var(--primary-gradient); color: white !important; transform: translateY(-2px);
+        }
+
+        .article-header {
+            background: var(--gold-gradient); color: white; padding: 100px 0 60px;
+            position: relative; overflow: hidden;
+        }
+
+        .article-header::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/></svg>');
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .article-title { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; }
+        
+        .article-meta {
+            display: flex; gap: 2rem; align-items: center; margin-bottom: 2rem; flex-wrap: wrap;
+        }
+
+        .meta-item { display: flex; align-items: center; gap: 0.5rem; opacity: 0.9; }
+        
+        .tag {
+            background: rgba(255,255,255,0.2); color: white; padding: 5px 15px;
+            border-radius: 20px; font-size: 0.9rem; font-weight: 500;
+        }
+
+        .article-content { padding: 80px 0; }
+        
+        .content-wrapper {
+            background: white; border-radius: 20px; padding: 3rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .content-wrapper h2 {
+            color: #2c3e50; font-weight: 700; margin: 2rem 0 1rem;
+            font-size: 1.8rem; position: relative; padding-left: 1rem;
+        }
+
+        .content-wrapper h2::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 4px; background: var(--gold-gradient); border-radius: 2px;
+        }
+
+        .content-wrapper h3 {
+            color: #f7971e; font-weight: 600; margin: 1.5rem 0 0.8rem; font-size: 1.4rem;
+        }
+
+        .content-wrapper p { color: #555; margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .content-wrapper ul, .content-wrapper ol { margin: 1.5rem 0; padding-left: 2rem; }
+        .content-wrapper li { margin-bottom: 0.8rem; color: #555; }
+
+        .content-wrapper code {
+            background: #f8f9fa; color: #e83e8c; padding: 3px 8px;
+            border-radius: 5px; font-family: 'Monaco', 'Courier New', monospace; font-size: 0.9em;
+        }
+
+        .content-wrapper pre {
+            background: #2d3748; color: #e2e8f0; padding: 1.5rem;
+            border-radius: 10px; overflow-x: auto; margin: 2rem 0; position: relative;
+        }
+
+        .practice-box {
+            background: linear-gradient(135deg, rgba(247, 151, 30, 0.1), rgba(255, 210, 0, 0.1));
+            border: 2px solid rgba(247, 151, 30, 0.3);
+            border-radius: 15px; padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .practice-box::before {
+            content: '🏆 Best Practice'; position: absolute; top: -12px; left: 20px;
+            background: white; padding: 0 15px; color: #f7971e;
+            font-weight: 600; font-size: 0.9rem;
+        }
+
+        .good-bad-example {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0;
+        }
+
+        .good-example {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(34, 139, 34, 0.1));
+            border: 1px solid #28a745; border-radius: 10px; padding: 1rem;
+        }
+
+        .good-example::before {
+            content: '✅ Good'; font-weight: 600; color: #28a745; display: block; margin-bottom: 0.5rem;
+        }
+
+        .bad-example {
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(255, 107, 107, 0.1));
+            border: 1px solid #dc3545; border-radius: 10px; padding: 1rem;
+        }
+
+        .bad-example::before {
+            content: '❌ Bad'; font-weight: 600; color: #dc3545; display: block; margin-bottom: 0.5rem;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(247, 151, 30, 0.1), rgba(255, 210, 0, 0.1));
+            border: 1px solid rgba(247, 151, 30, 0.2); border-radius: 15px;
+            padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .highlight-box::before {
+            content: '💡'; font-size: 1.5rem; position: absolute;
+            top: -10px; left: 20px; background: white; padding: 0 10px;
+        }
+
+        .toc {
+            background: rgba(247, 151, 30, 0.1); border-radius: 15px;
+            padding: 1.5rem; margin: 2rem 0; border-left: 4px solid var(--gold-gradient);
+        }
+
+        .toc h4 { color: #2c3e50; margin-bottom: 1rem; font-size: 1.2rem; }
+        .toc ul { list-style: none; padding: 0; }
+        .toc li { margin-bottom: 0.5rem; }
+        .toc a {
+            color: #f7971e; text-decoration: none; transition: all 0.3s ease;
+        }
+        .toc a:hover { color: #ffd200; padding-left: 10px; }
+
+        .checklist {
+            background: #f8f9fa; border-radius: 10px; padding: 1.5rem; margin: 2rem 0;
+            border-left: 4px solid #28a745;
+        }
+
+        .checklist h5 {
+            color: #28a745; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        .checklist ul { list-style: none; padding: 0; }
+        .checklist li {
+            margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        .checklist li::before {
+            content: '☐'; color: #28a745; font-weight: bold; font-size: 1.2rem;
+        }
+
+        .post-navigation {
+            background: white; border-radius: 20px; padding: 2rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .nav-link-post {
+            display: flex; align-items: center; gap: 1rem; padding: 1rem;
+            border-radius: 10px; text-decoration: none; transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .nav-link-post:hover {
+            background: rgba(247, 151, 30, 0.1); border-color: #f7971e; transform: translateX(5px);
+        }
+
+        .nav-icon {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--gold-gradient); display: flex;
+            align-items: center; justify-content: center; color: white;
+        }
+
+        .nav-text h5 { margin: 0; color: #2c3e50; font-weight: 600; }
+        .nav-text p { margin: 0; color: #6c757d; font-size: 0.9rem; }
+
+        .footer {
+            background: var(--dark-bg); color: white;
+            padding: 60px 0 30px; margin-top: 5rem;
+        }
+
+        .social-links a {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--primary-gradient); color: white;
+            text-decoration: none; margin: 0 10px; transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .congratulations {
+            background: var(--gold-gradient); color: white; border-radius: 20px;
+            padding: 3rem; text-align: center; margin: 3rem 0;
+            box-shadow: var(--card-shadow);
+        }
+
+        @media (max-width: 768px) {
+            .article-title { font-size: 2rem; }
+            .content-wrapper { padding: 2rem 1.5rem; }
+            .article-meta { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            .good-bad-example { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-code me-2"></i>Duy Hậu Blog
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home me-1"></i>Trang Chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">
+                            <i class="fas fa-user me-1"></i>Về Tôi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="posts.html">
+                            <i class="fas fa-blog me-1"></i>Bài Viết
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <section class="article-header">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h1 class="article-title">
+                        <i class="fas fa-trophy me-3"></i>
+                        JavaScript Best Practices
+                    </h1>
+                    <div class="article-meta justify-content-center">
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>23 tháng 12, 2024</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>12 phút đọc</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-user"></i>
+                            <span>Nguyễn Lê Duy Hậu</span>
+                        </div>
+                    </div>
+                    <div class="article-tags justify-content-center">
+                        <span class="tag">Best Practices</span>
+                        <span class="tag">Clean Code</span>
+                        <span class="tag">Professional</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Article Content -->
+    <section class="article-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="content-wrapper">
+                        <p class="lead">
+                            Chúc mừng bạn đã hoàn thành hành trình JavaScript! 🎉 
+                            Bài cuối này sẽ tổng kết những "golden rules" để viết JavaScript code chất lượng cao, 
+                            clean, maintainable và professional. Đây là kim chỉ nam cho developer journey của bạn!
+                        </p>
+
+                        <div class="toc">
+                            <h4><i class="fas fa-list me-2"></i>Nội dung bài viết</h4>
+                            <ul>
+                                <li><a href="#code-structure">Code Structure & Organization</a></li>
+                                <li><a href="#naming-conventions">Naming Conventions</a></li>
+                                <li><a href="#function-design">Function Design</a></li>
+                                <li><a href="#performance">Performance Best Practices</a></li>
+                                <li><a href="#security">Security Considerations</a></li>
+                                <li><a href="#testing">Testing & Quality Assurance</a></li>
+                                <li><a href="#checklist">JavaScript Developer Checklist</a></li>
+                            </ul>
+                        </div>
+
+                        <h2 id="code-structure">Code Structure & Organization</h2>
+
+                        <div class="practice-box">
+                            <h4><i class="fas fa-star"></i> Tổ chức code theo modules</h4>
+                            <p>Chia code thành những modules nhỏ, mỗi module có responsibility riêng:</p>
+                        </div>
+
+                        <div class="good-bad-example">
+                            <div class="bad-example">
+                                <pre><code>// ❌ Everything in one file
+const users = [];
+function addUser(name, email) { /* ... */ }
+function deleteUser(id) { /* ... */ }
+function validateEmail(email) { /* ... */ }
+function sendEmail(to, subject) { /* ... */ }
+function calculateTax(amount) { /* ... */ }
+function formatCurrency(amount) { /* ... */ }</code></pre>
+                            </div>
+                            <div class="good-example">
+                                <pre><code>// ✅ Organized modules
+// userService.js
+export class UserService {
+    static add(user) { /* ... */ }
+    static delete(id) { /* ... */ }
+}
+
+// emailService.js
+export class EmailService {
+    static validate(email) { /* ... */ }
+    static send(to, subject) { /* ... */ }
+}
+
+// mathUtils.js
+export const MathUtils = {
+    calculateTax: (amount) => { /* ... */ },
+    formatCurrency: (amount) => { /* ... */ }
+};</code></pre>
+                            </div>
+                        </div>
+
+                        <h3>File Structure Best Practices</h3>
+                        <pre><code>src/
+├── components/           # UI Components
+│   ├── common/          # Reusable components
+│   └── pages/           # Page-specific components
+├── services/            # Business logic
+│   ├── api/            # API calls
+│   ├── auth/           # Authentication
+│   └── validation/     # Data validation
+├── utils/              # Helper functions
+│   ├── constants.js    # App constants
+│   ├── helpers.js      # General utilities
+│   └── formatters.js   # Data formatters
+├── hooks/              # Custom hooks (React)
+├── styles/             # CSS/SCSS files
+└── tests/              # Test files</code></pre>
+
+                        <h2 id="naming-conventions">Naming Conventions</h2>
+
+                        <div class="practice-box">
+                            <h4><i class="fas fa-star"></i> Meaningful & Consistent Names</h4>
+                            <p>Code được đọc nhiều hơn viết, tên phải self-documenting!</p>
+                        </div>
+
+                        <h3>Variables & Functions</h3>
+                        <div class="good-bad-example">
+                            <div class="bad-example">
+                                <pre><code>// ❌ Unclear names
+const d = new Date();
+const u = users.filter(x => x.a > 18);
+function calc(a, b) {
+    return a * b * 0.1;
+}
+const data = fetchData();</code></pre>
+                            </div>
+                            <div class="good-example">
+                                <pre><code>// ✅ Clear, descriptive names
+const currentDate = new Date();
+const adultUsers = users.filter(user => user.age > 18);
+function calculateTaxAmount(price, taxRate) {
+    return price * taxRate;
+}
+const userProfiles = fetchUserProfiles();</code></pre>
+                            </div>
+                        </div>
+
+                        <h3>Naming Patterns</h3>
+                        <pre><code>// Boolean variables - use is/has/can/should prefix
+const isLoading = true;
+const hasPermission = user.checkPermission();
+const canEdit = user.role === 'admin';
+const shouldShowModal = errors.length > 0;
+
+// Event handlers - use handle/on prefix
+const handleClick = () => { /* ... */ };
+const onUserLogin = (user) => { /* ... */ };
+
+// Constants - UPPER_SNAKE_CASE
+const API_BASE_URL = 'https://api.example.com';
+const MAX_RETRY_ATTEMPTS = 3;
+
+// Classes - PascalCase
+class UserManager { /* ... */ }
+class DatabaseConnection { /* ... */ }
+
+// Private methods/variables - prefix with _
+class MyClass {
+    constructor() {
+        this._privateData = [];
+    }
+    
+    _privateMethod() { /* ... */ }
+}</code></pre>
+
+                        <h2 id="function-design">Function Design</h2>
+
+                        <div class="practice-box">
+                            <h4><i class="fas fa-star"></i> Small, Focused Functions</h4>
+                            <p>Một function chỉ nên làm một việc và làm tốt việc đó!</p>
+                        </div>
+
+                        <h3>Single Responsibility Principle</h3>
+                        <div class="good-bad-example">
+                            <div class="bad-example">
+                                <pre><code>// ❌ Function làm quá nhiều việc
+function processUser(userData) {
+    // Validate
+    if (!userData.email.includes('@')) {
+        throw new Error('Invalid email');
+    }
+    
+    // Transform
+    userData.name = userData.name.trim().toLowerCase();
+    
+    // Save
+    database.save(userData);
+    
+    // Send email
+    emailService.sendWelcome(userData.email);
+    
+    // Log
+    console.log(`User ${userData.name} processed`);
+}</code></pre>
+                            </div>
+                            <div class="good-example">
+                                <pre><code>// ✅ Separated responsibilities
+function validateUser(userData) {
+    if (!userData.email.includes('@')) {
+        throw new ValidationError('Invalid email');
+    }
+}
+
+function normalizeUserData(userData) {
+    return {
+        ...userData,
+        name: userData.name.trim().toLowerCase()
+    };
+}
+
+function saveUser(userData) {
+    return database.save(userData);
+}
+
+async function processUser(userData) {
+    validateUser(userData);
+    const normalizedData = normalizeUserData(userData);
+    const savedUser = await saveUser(normalizedData);
+    
+    await emailService.sendWelcome(savedUser.email);
+    logger.info(`User ${savedUser.name} processed`);
+    
+    return savedUser;
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <h3>Pure Functions When Possible</h3>
+                        <pre><code>// ✅ Pure functions - predictable, testable
+function calculateDiscountPrice(originalPrice, discountPercent) {
+    return originalPrice * (1 - discountPercent / 100);
+}
+
+function formatUserDisplayName(firstName, lastName) {
+    return `${firstName} ${lastName}`.trim();
+}
+
+function filterActiveUsers(users) {
+    return users.filter(user => user.isActive);
+}
+
+// ✅ Immutable data transformations
+function updateUserAge(user, newAge) {
+    return { ...user, age: newAge }; // Don't mutate original
+}
+
+function addItemToCart(cart, item) {
+    return [...cart, item]; // Return new array
+}</code></pre>
+
+                        <h2 id="performance">Performance Best Practices</h2>
+
+                        <div class="practice-box">
+                            <h4><i class="fas fa-star"></i> Optimize for Readability First, Performance Second</h4>
+                            <p>Premature optimization is the root of all evil. Write clean code first!</p>
+                        </div>
+
+                        <h3>DOM Manipulation</h3>
+                        <div class="good-bad-example">
+                            <div class="bad-example">
+                                <pre><code>// ❌ Multiple DOM operations
+function renderUsers(users) {
+    const container = document.getElementById('users');
+    users.forEach(user => {
+        const div = document.createElement('div');
+        div.textContent = user.name;
+        container.appendChild(div); // DOM operation each time
+    });
+}</code></pre>
+                            </div>
+                            <div class="good-example">
+                                <pre><code>// ✅ Batch DOM operations
+function renderUsers(users) {
+    const container = document.getElementById('users');
+    const fragment = document.createDocumentFragment();
+    
+    users.forEach(user => {
+        const div = document.createElement('div');
+        div.textContent = user.name;
+        fragment.appendChild(div); // In-memory operation
+    });
+    
+    container.appendChild(fragment); // Single DOM operation
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <h3>Async Operations</h3>
+                        <pre><code>// ✅ Parallel async operations when possible
+async function loadUserDashboard(userId) {
+    try {
+        // Run independent operations in parallel
+        const [user, posts, notifications] = await Promise.all([
+            fetchUser(userId),
+            fetchUserPosts(userId),
+            fetchUserNotifications(userId)
+        ]);
+        
+        return { user, posts, notifications };
+    } catch (error) {
+        console.error('Dashboard load failed:', error);
+        throw error;
+    }
+}
+
+// ✅ Debounce expensive operations
+function debounce(func, delay) {
+    let timeoutId;
+    return function(...args) {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => func.apply(this, args), delay);
+    };
+}
+
+const debouncedSearch = debounce(performSearch, 300);</code></pre>
+
+                        <h2 id="security">Security Considerations</h2>
+
+                        <div class="practice-box">
+                            <h4><i class="fas fa-star"></i> Never Trust User Input</h4>
+                            <p>Always validate, sanitize và escape user data!</p>
+                        </div>
+
+                        <h3>Input Validation & Sanitization</h3>
+                        <pre><code>// ✅ Validate and sanitize input
+function createUser(userData) {
+    // Validate required fields
+    const requiredFields = ['name', 'email', 'password'];
+    for (const field of requiredFields) {
+        if (!userData[field] || typeof userData[field] !== 'string') {
+            throw new ValidationError(`${field} is required and must be a string`);
+        }
+    }
+    
+    // Sanitize input
+    const sanitizedData = {
+        name: userData.name.trim().slice(0, 100), // Limit length
+        email: userData.email.trim().toLowerCase(),
+        password: userData.password // Will be hashed
+    };
+    
+    // Additional validation
+    if (!isValidEmail(sanitizedData.email)) {
+        throw new ValidationError('Invalid email format');
+    }
+    
+    if (sanitizedData.password.length < 8) {
+        throw new ValidationError('Password must be at least 8 characters');
+    }
+    
+    return sanitizedData;
+}
+
+// ✅ Escape HTML to prevent XSS
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function displayUserMessage(message) {
+    const safeMessage = escapeHtml(message);
+    document.getElementById('message').innerHTML = safeMessage;
+}</code></pre>
+
+                        <h3>API Security</h3>
+                        <pre><code>// ✅ Secure API calls
+class ApiClient {
+    constructor(baseUrl, apiKey) {
+        this.baseUrl = baseUrl;
+        this.apiKey = apiKey;
+    }
+    
+    async request(endpoint, options = {}) {
+        const url = `${this.baseUrl}${endpoint}`;
+        const headers = {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${this.apiKey}`,
+            'X-Requested-With': 'XMLHttpRequest', // CSRF protection
+            ...options.headers
+        };
+        
+        try {
+            const response = await fetch(url, {
+                ...options,
+                headers,
+                credentials: 'same-origin' // Send cookies only to same origin
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            return await response.json();
+        } catch (error) {
+            // Don't expose internal errors to user
+            console.error('API Error:', error);
+            throw new Error('An error occurred while processing your request');
+        }
+    }
+}</code></pre>
+
+                        <h2 id="testing">Testing & Quality Assurance</h2>
+
+                        <div class="practice-box">
+                            <h4><i class="fas fa-star"></i> Write Tests for Critical Logic</h4>
+                            <p>Tests are your safety net - they catch bugs before users do!</p>
+                        </div>
+
+                        <h3>Unit Testing Example</h3>
+                        <pre><code>// Function to test
+function calculateOrderTotal(items, taxRate = 0.1, discountPercent = 0) {
+    if (!Array.isArray(items) || items.length === 0) {
+        return 0;
+    }
+    
+    const subtotal = items.reduce((sum, item) => {
+        return sum + (item.price * item.quantity);
+    }, 0);
+    
+    const discountAmount = subtotal * (discountPercent / 100);
+    const discountedTotal = subtotal - discountAmount;
+    const tax = discountedTotal * taxRate;
+    
+    return Math.round((discountedTotal + tax) * 100) / 100; // Round to 2 decimals
+}
+
+// Tests (using Jest-like syntax)
+describe('calculateOrderTotal', () => {
+    test('should return 0 for empty cart', () => {
+        expect(calculateOrderTotal([])).toBe(0);
+    });
+    
+    test('should calculate total with tax', () => {
+        const items = [
+            { price: 10, quantity: 2 },
+            { price: 5, quantity: 1 }
+        ];
+        const total = calculateOrderTotal(items, 0.1);
+        expect(total).toBe(27.5); // (20 + 5) * 1.1 = 27.5
+    });
+    
+    test('should apply discount before tax', () => {
+        const items = [{ price: 100, quantity: 1 }];
+        const total = calculateOrderTotal(items, 0.1, 10); // 10% discount
+        expect(total).toBe(99); // (100 - 10) * 1.1 = 99
+    });
+    
+    test('should handle invalid input gracefully', () => {
+        expect(calculateOrderTotal(null)).toBe(0);
+        expect(calculateOrderTotal('invalid')).toBe(0);
+    });
+});</code></pre>
+
+                        <h2 id="checklist">JavaScript Developer Checklist</h2>
+
+                        <div class="checklist">
+                            <h5><i class="fas fa-clipboard-check"></i> Code Quality Checklist</h5>
+                            <ul>
+                                <li>Sử dụng const/let thay vì var</li>
+                                <li>Function names mô tả rõ chức năng</li>
+                                <li>Tránh nested callbacks (callback hell)</li>
+                                <li>Sử dụng async/await cho async operations</li>
+                                <li>Handle errors với try/catch</li>
+                                <li>Validate input data</li>
+                                <li>Tránh global variables</li>
+                                <li>Sử dụng strict mode ('use strict')</li>
+                                <li>Comment giải thích "why", không phải "what"</li>
+                                <li>Consistent code formatting</li>
+                            </ul>
+                        </div>
+
+                        <div class="checklist">
+                            <h5><i class="fas fa-shield-alt"></i> Security Checklist</h5>
+                            <ul>
+                                <li>Validate và sanitize user input</li>
+                                <li>Escape HTML content để tránh XSS</li>
+                                <li>Sử dụng HTTPS cho tất cả requests</li>
+                                <li>Không expose sensitive data trong client-side</li>
+                                <li>Implement proper authentication</li>
+                                <li>Use Content Security Policy (CSP)</li>
+                                <li>Validate file uploads</li>
+                                <li>Implement rate limiting</li>
+                            </ul>
+                        </div>
+
+                        <div class="checklist">
+                            <h5><i class="fas fa-tachometer-alt"></i> Performance Checklist</h5>
+                            <ul>
+                                <li>Minimize DOM manipulations</li>
+                                <li>Use event delegation cho dynamic content</li>
+                                <li>Debounce/throttle expensive operations</li>
+                                <li>Lazy load images và content</li>
+                                <li>Minimize và compress JavaScript files</li>
+                                <li>Use CDN cho external libraries</li>
+                                <li>Implement caching strategies</li>
+                                <li>Monitor bundle size</li>
+                            </ul>
+                        </div>
+
+                        <div class="highlight-box">
+                            <h4>💡 Key Takeaways - JavaScript Journey</h4>
+                            <ul>
+                                <li><strong>Start with fundamentals:</strong> Variables, functions, DOM manipulation</li>
+                                <li><strong>Master async programming:</strong> Promises, async/await</li>
+                                <li><strong>Embrace modern JavaScript:</strong> ES6+ features</li>
+                                <li><strong>Write clean code:</strong> Readable, maintainable, testable</li>
+                                <li><strong>Think about users:</strong> Performance, security, accessibility</li>
+                                <li><strong>Never stop learning:</strong> JavaScript ecosystem luôn evolving</li>
+                                <li><strong>Practice consistently:</strong> Build projects, solve problems</li>
+                                <li><strong>Join the community:</strong> Share knowledge, help others</li>
+                            </ul>
+                        </div>
+
+                        <div class="congratulations">
+                            <h2><i class="fas fa-trophy"></i> Congratulations! 🎉</h2>
+                            <p class="lead">
+                                Bạn đã hoàn thành series "Kinh nghiệm học JavaScript"! 
+                                Từ những khái niệm cơ bản đến những best practices chuyên nghiệp - 
+                                bạn đã có đủ nền tảng để trở thành một JavaScript developer giỏi.
+                            </p>
+                            <p>
+                                Remember: Programming is a journey, not a destination. 
+                                Keep coding, keep learning, và luôn challenge yourself với những dự án mới!
+                            </p>
+                            <p>
+                                <strong>Chúc bạn thành công trong hành trình developer! 🚀</strong>
+                            </p>
+                        </div>
+
+                        <h3>Next Steps</h3>
+                        <ul>
+                            <li><strong>Build projects:</strong> Áp dụng kiến thức vào các dự án thực tế</li>
+                            <li><strong>Learn frameworks:</strong> React, Vue, Angular</li>
+                            <li><strong>Backend JavaScript:</strong> Node.js, Express</li>
+                            <li><strong>Testing:</strong> Jest, Testing Library</li>
+                            <li><strong>DevOps:</strong> Deployment, CI/CD</li>
+                            <li><strong>Contribute to open source:</strong> Chia sẻ code với cộng đồng</li>
+                        </ul>
+
+                        <p>
+                            Cảm ơn bạn đã theo dõi series này! Nếu có câu hỏi hoặc feedback, 
+                            đừng ngại liên hệ với tôi qua email: <strong>duyhau.dev@gmail.com</strong>
+                        </p>
+                    </div>
+
+                    <!-- Post Navigation -->
+                    <div class="post-navigation">
+                        <h4 class="mb-3"><i class="fas fa-compass me-2"></i>Điều hướng bài viết</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <a href="post8.html" class="nav-link-post">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-left"></i>
+                                    </div>
+                                    <div class="nav-text">
+                                        <h5>Error Handling</h5>
+                                        <p>Bài trước</p>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <a href="posts.html" class="nav-link-post">
+                                    <div class="nav-text text-end">
+                                        <h5>Tất cả bài viết</h5>
+                                        <p>Xem toàn bộ series</p>
+                                    </div>
+                                    <div class="nav-icon">
+                                        <i class="fas fa-list"></i>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 style="background: var(--primary-gradient);">
+                        Nguyễn Lê Duy Hậu
+                    </h5>
+                    <p class="text-muted mb-4">
+                        Sinh viên Công nghệ phần mềm - HUTECH<br>
+                        Cảm ơn bạn đã đồng hành trong series JavaScript! 🙏
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="social-links mb-4">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fas fa-envelope"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr style="border-color: #333;">
+            <div class="text-center">
+                <p class="mb-0" style="opacity: 0.7;">
+                    &copy; 2024 Nguyễn Lê Duy Hậu. Được thiết kế với <i class="fas fa-heart text-danger"></i>
+                    <br><small>Happy coding! Keep learning! 🚀</small>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Table of contents
+        document.querySelectorAll('.toc a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(26, 26, 46, 0.95)';
+            } else {
+                navbar.style.background = 'var(--dark-bg)';
+            }
+        });
+
+        // Celebration animation on scroll to congratulations
+        const congratsSection = document.querySelector('.congratulations');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    // Add some celebration effect
+                    entry.target.style.animation = 'pulse 2s infinite';
+                    
+                    // Create confetti effect (simple version)
+                    createConfetti();
+                }
+            });
+        }, { threshold: 0.5 });
+
+        observer.observe(congratsSection);
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.cssText = `
+                        position: fixed;
+                        top: -10px;
+                        left: ${Math.random() * 100}vw;
+                        width: 10px;
+                        height: 10px;
+                        background: ${['#f7971e', '#ffd200', '#4facfe', '#00f2fe'][Math.floor(Math.random() * 4)]};
+                        pointer-events: none;
+                        animation: fall 3s linear forwards;
+                        z-index: 9999;
+                    `;
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 3000);
+                }, i * 50);
+            }
+        }
+
+        // Add CSS for confetti animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

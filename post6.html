@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Async/Await và Promise - Nguyễn Lê Duy Hậu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-bg: #1a1a2e;
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8; padding-top: 76px; scroll-behavior: smooth; background: #f8f9fa;
+        }
+
+        .navbar {
+            background: var(--dark-bg) !important; backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem; font-weight: 700; background: var(--primary-gradient);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500; margin: 0 10px; padding: 8px 16px !important;
+            border-radius: 20px; transition: all 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: var(--primary-gradient); color: white !important; transform: translateY(-2px);
+        }
+
+        .article-header {
+            background: var(--success-gradient); color: white; padding: 100px 0 60px;
+            position: relative; overflow: hidden;
+        }
+
+        .article-header::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/></svg>');
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .article-title { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; }
+        
+        .article-meta {
+            display: flex; gap: 2rem; align-items: center; margin-bottom: 2rem; flex-wrap: wrap;
+        }
+
+        .meta-item { display: flex; align-items: center; gap: 0.5rem; opacity: 0.9; }
+        
+        .tag {
+            background: rgba(255,255,255,0.2); color: white; padding: 5px 15px;
+            border-radius: 20px; font-size: 0.9rem; font-weight: 500;
+        }
+
+        .article-content { padding: 80px 0; }
+        
+        .content-wrapper {
+            background: white; border-radius: 20px; padding: 3rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .content-wrapper h2 {
+            color: #2c3e50; font-weight: 700; margin: 2rem 0 1rem;
+            font-size: 1.8rem; position: relative; padding-left: 1rem;
+        }
+
+        .content-wrapper h2::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 4px; background: var(--success-gradient); border-radius: 2px;
+        }
+
+        .content-wrapper h3 {
+            color: #4facfe; font-weight: 600; margin: 1.5rem 0 0.8rem; font-size: 1.4rem;
+        }
+
+        .content-wrapper p { color: #555; margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .content-wrapper ul, .content-wrapper ol { margin: 1.5rem 0; padding-left: 2rem; }
+        .content-wrapper li { margin-bottom: 0.8rem; color: #555; }
+
+        .content-wrapper code {
+            background: #f8f9fa; color: #e83e8c; padding: 3px 8px;
+            border-radius: 5px; font-family: 'Monaco', 'Courier New', monospace; font-size: 0.9em;
+        }
+
+        .content-wrapper pre {
+            background: #2d3748; color: #e2e8f0; padding: 1.5rem;
+            border-radius: 10px; overflow-x: auto; margin: 2rem 0; position: relative;
+        }
+
+        .demo-box {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.1), rgba(0, 242, 254, 0.1));
+            border: 2px solid rgba(79, 172, 254, 0.3);
+            border-radius: 15px; padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .demo-box::before {
+            content: '🎮 Demo'; position: absolute; top: -12px; left: 20px;
+            background: white; padding: 0 15px; color: #4facfe;
+            font-weight: 600; font-size: 0.9rem;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.1), rgba(0, 242, 254, 0.1));
+            border: 1px solid rgba(79, 172, 254, 0.2); border-radius: 15px;
+            padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .highlight-box::before {
+            content: '💡'; font-size: 1.5rem; position: absolute;
+            top: -10px; left: 20px; background: white; padding: 0 10px;
+        }
+
+        .toc {
+            background: rgba(79, 172, 254, 0.1); border-radius: 15px;
+            padding: 1.5rem; margin: 2rem 0; border-left: 4px solid var(--success-gradient);
+        }
+
+        .toc h4 { color: #2c3e50; margin-bottom: 1rem; font-size: 1.2rem; }
+        .toc ul { list-style: none; padding: 0; }
+        .toc li { margin-bottom: 0.5rem; }
+        .toc a {
+            color: #4facfe; text-decoration: none; transition: all 0.3s ease;
+        }
+        .toc a:hover { color: #00f2fe; padding-left: 10px; }
+
+        .loading-spinner {
+            display: inline-block; width: 20px; height: 20px;
+            border: 3px solid rgba(79, 172, 254, 0.3);
+            border-radius: 50%; border-top-color: #4facfe;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .post-navigation {
+            background: white; border-radius: 20px; padding: 2rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .nav-link-post {
+            display: flex; align-items: center; gap: 1rem; padding: 1rem;
+            border-radius: 10px; text-decoration: none; transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .nav-link-post:hover {
+            background: rgba(79, 172, 254, 0.1); border-color: #4facfe; transform: translateX(5px);
+        }
+
+        .nav-icon {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--success-gradient); display: flex;
+            align-items: center; justify-content: center; color: white;
+        }
+
+        .nav-text h5 { margin: 0; color: #2c3e50; font-weight: 600; }
+        .nav-text p { margin: 0; color: #6c757d; font-size: 0.9rem; }
+
+        .footer {
+            background: var(--dark-bg); color: white;
+            padding: 60px 0 30px; margin-top: 5rem;
+        }
+
+        .social-links a {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--primary-gradient); color: white;
+            text-decoration: none; margin: 0 10px; transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .article-title { font-size: 2rem; }
+            .content-wrapper { padding: 2rem 1.5rem; }
+            .article-meta { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-code me-2"></i>Duy Hậu Blog
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home me-1"></i>Trang Chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">
+                            <i class="fas fa-user me-1"></i>Về Tôi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="posts.html">
+                            <i class="fas fa-blog me-1"></i>Bài Viết
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <section class="article-header">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h1 class="article-title">Async/Await và Promise</h1>
+                    <div class="article-meta justify-content-center">
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>20 tháng 12, 2024</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>10 phút đọc</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-user"></i>
+                            <span>Nguyễn Lê Duy Hậu</span>
+                        </div>
+                    </div>
+                    <div class="article-tags justify-content-center">
+                        <span class="tag">Async</span>
+                        <span class="tag">Promise</span>
+                        <span class="tag">Modern JS</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Article Content -->
+    <section class="article-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="content-wrapper">
+                        <p class="lead">
+                            Asynchronous JavaScript là chìa khóa để tạo ra những ứng dụng web mượt mà và không bị "đơ"! 
+                            Từ việc gọi API, đọc file đến xử lý database - tất cả đều cần async. 
+                            Hãy cùng học cách làm chủ Promise và async/await.
+                        </p>
+
+                        <div class="toc">
+                            <h4><i class="fas fa-list me-2"></i>Nội dung bài viết</h4>
+                            <ul>
+                                <li><a href="#async-la-gi">Asynchronous là gì?</a></li>
+                                <li><a href="#callback-hell">Callback Hell</a></li>
+                                <li><a href="#promises">Promises</a></li>
+                                <li><a href="#async-await">Async/Await</a></li>
+                                <li><a href="#error-handling">Error Handling</a></li>
+                                <li><a href="#real-examples">Ví dụ thực tế</a></li>
+                            </ul>
+                        </div>
+
+                        <h2 id="async-la-gi">Asynchronous là gì?</h2>
+                        <p>
+                            JavaScript mặc định chạy synchronous (đồng bộ) - từng dòng code được thực thi tuần tự. 
+                            Nhưng một số tác vụ như gọi API, đọc file, hoặc setTimeout cần thời gian và không nên 
+                            "blocking" toàn bộ ứng dụng.
+                        </p>
+
+                        <div class="highlight-box">
+                            <strong>Ví dụ thực tế:</strong> Khi bạn order đồ ăn, bạn không đứng chờ đầu bếp nấu xong mới làm việc khác. 
+                            Bạn order rồi làm việc khác, khi nào xong thì nhận đồ ăn. Đó chính là asynchronous!
+                        </div>
+
+                        <h3>Synchronous vs Asynchronous</h3>
+                        <pre><code>// Synchronous - Blocking
+console.log("1. Bắt đầu");
+console.log("2. Xử lý...");
+console.log("3. Kết thúc");
+
+// Output: 1 -> 2 -> 3 (tuần tự)
+
+// Asynchronous - Non-blocking
+console.log("1. Bắt đầu");
+setTimeout(() => {
+    console.log("2. Async task hoàn thành");
+}, 2000);
+console.log("3. Kết thúc");
+
+// Output: 1 -> 3 -> 2 (không tuần tự!)</code></pre>
+
+                        <h2 id="callback-hell">Callback Hell</h2>
+                        <p>Trước khi có Promise, chúng ta sử dụng callbacks. Nhưng khi có nhiều async operations liên tiếp...</p>
+
+                        <pre><code>// Callback Hell - Pyramid of Doom 😱
+getUserData(userId, function(user) {
+    getPosts(user.id, function(posts) {
+        getComments(posts[0].id, function(comments) {
+            getAuthor(comments[0].authorId, function(author) {
+                displayUserProfile(user, posts, comments, author);
+            });
+        });
+    });
+});</code></pre>
+
+                        <p>Code trở nên khó đọc, khó maintain và dễ gây bug!</p>
+
+                        <h2 id="promises">Promises</h2>
+                        <p>Promise là "lời hứa" - hứa sẽ trả về kết quả trong tương lai. Promise có 3 trạng thái:</p>
+
+                        <ul>
+                            <li><strong>Pending:</strong> Đang chờ đợi</li>
+                            <li><strong>Fulfilled:</strong> Thành công</li>
+                            <li><strong>Rejected:</strong> Thất bại</li>
+                        </ul>
+
+                        <h3>Tạo Promise</h3>
+                        <pre><code>// Tạo Promise cơ bản
+const myPromise = new Promise((resolve, reject) => {
+    const success = Math.random() > 0.5;
+    
+    setTimeout(() => {
+        if (success) {
+            resolve("Thành công! 🎉");
+        } else {
+            reject("Có lỗi xảy ra! ❌");
+        }
+    }, 2000);
+});
+
+// Sử dụng Promise
+myPromise
+    .then(result => {
+        console.log("Success:", result);
+    })
+    .catch(error => {
+        console.log("Error:", error);
+    })
+    .finally(() => {
+        console.log("Hoàn thành (dù thành công hay thất bại)");
+    });</code></pre>
+
+                        <h3>Promise Chaining</h3>
+                        <pre><code>// Promise chaining - Giải quyết callback hell
+function fetchUser(userId) {
+    return fetch(`/api/users/${userId}`).then(response => response.json());
+}
+
+function fetchPosts(userId) {
+    return fetch(`/api/posts?userId=${userId}`).then(response => response.json());
+}
+
+function fetchComments(postId) {
+    return fetch(`/api/comments?postId=${postId}`).then(response => response.json());
+}
+
+// Chaining
+fetchUser(123)
+    .then(user => {
+        console.log("User:", user);
+        return fetchPosts(user.id);
+    })
+    .then(posts => {
+        console.log("Posts:", posts);
+        return fetchComments(posts[0].id);
+    })
+    .then(comments => {
+        console.log("Comments:", comments);
+    })
+    .catch(error => {
+        console.error("Error:", error);
+    });</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Promise Demo</h4>
+                            <button class="btn btn-primary me-2" onclick="testPromise()">Test Promise</button>
+                            <button class="btn btn-secondary" onclick="testPromiseChain()">Test Chain</button>
+                            <div id="promise-result" class="mt-3 p-2 bg-light rounded">
+                                Kết quả sẽ hiển thị ở đây...
+                            </div>
+                        </div>
+
+                        <h2 id="async-await">Async/Await</h2>
+                        <p>
+                            Async/await làm cho code bất đồng bộ trông giống như code đồng bộ, 
+                            dễ đọc và dễ hiểu hơn nhiều!
+                        </p>
+
+                        <h3>Cú pháp cơ bản</h3>
+                        <pre><code>// Async function
+async function fetchUserData() {
+    try {
+        const user = await fetchUser(123);
+        const posts = await fetchPosts(user.id);
+        const comments = await fetchComments(posts[0].id);
+        
+        return { user, posts, comments };
+    } catch (error) {
+        console.error("Error:", error);
+        throw error;
+    }
+}
+
+// Sử dụng
+fetchUserData()
+    .then(data => console.log(data))
+    .catch(error => console.error(error));</code></pre>
+
+                        <h3>So sánh Promise vs Async/Await</h3>
+                        <pre><code>// Promise style
+function getUserProfile(userId) {
+    return fetchUser(userId)
+        .then(user => {
+            return fetchPosts(user.id)
+                .then(posts => {
+                    return { user, posts };
+                });
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            throw error;
+        });
+}
+
+// Async/Await style - Sạch hơn nhiều!
+async function getUserProfile(userId) {
+    try {
+        const user = await fetchUser(userId);
+        const posts = await fetchPosts(user.id);
+        return { user, posts };
+    } catch (error) {
+        console.error("Error:", error);
+        throw error;
+    }
+}</code></pre>
+
+                        <h3>Parallel vs Sequential</h3>
+                        <pre><code>// Sequential - Chạy tuần tự (chậm)
+async function fetchDataSequential() {
+    const user = await fetchUser(123);     // Chờ 2s
+    const posts = await fetchPosts(456);   // Chờ 2s nữa
+    const photos = await fetchPhotos(789); // Chờ 2s nữa
+    // Tổng: 6 giây
+}
+
+// Parallel - Chạy song song (nhanh)
+async function fetchDataParallel() {
+    const [user, posts, photos] = await Promise.all([
+        fetchUser(123),     // Cả 3 chạy đồng thời
+        fetchPosts(456),    // Chỉ chờ 2s
+        fetchPhotos(789)    // (thời gian của task chậm nhất)
+    ]);
+    // Tổng: 2 giây
+}
+
+// Promise.allSettled - Chờ tất cả hoàn thành (dù thành công hay thất bại)
+async function fetchDataAllSettled() {
+    const results = await Promise.allSettled([
+        fetchUser(123),
+        fetchPosts(456),
+        fetchPhotos(789)
+    ]);
+    
+    results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+            console.log(`Task ${index + 1} succeeded:`, result.value);
+        } else {
+            console.log(`Task ${index + 1} failed:`, result.reason);
+        }
+    });
+}</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Async/Await Demo</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <button class="btn btn-success" onclick="testSequential()">Sequential</button>
+                                    <p class="small">Chạy tuần tự (chậm)</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <button class="btn btn-info" onclick="testParallel()">Parallel</button>
+                                    <p class="small">Chạy song song (nhanh)</p>
+                                </div>
+                            </div>
+                            <div id="async-result" class="mt-3 p-2 bg-light rounded">
+                                Click button để test performance...
+                            </div>
+                        </div>
+
+                        <h2 id="error-handling">Error Handling</h2>
+                        <p>Xử lý lỗi trong async code rất quan trọng để tránh crash ứng dụng:</p>
+
+                        <h3>Try/Catch với Async/Await</h3>
+                        <pre><code>async function safeApiCall() {
+    try {
+        const response = await fetch('/api/data');
+        
+        if (!response.ok) {
+            throw new Error(`HTTP Error: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        return data;
+        
+    } catch (error) {
+        if (error.name === 'TypeError') {
+            console.error("Network error:", error.message);
+        } else {
+            console.error("API error:", error.message);
+        }
+        
+        // Return default data hoặc re-throw
+        return { error: true, message: error.message };
+    }
+}</code></pre>
+
+                        <h3>Multiple Error Handling</h3>
+                        <pre><code>async function robustDataFetching() {
+    const errors = [];
+    let user = null;
+    let posts = [];
+    
+    // Fetch user - required
+    try {
+        user = await fetchUser(123);
+    } catch (error) {
+        errors.push(`User fetch failed: ${error.message}`);
+        throw new Error("Cannot proceed without user data");
+    }
+    
+    // Fetch posts - optional
+    try {
+        posts = await fetchPosts(user.id);
+    } catch (error) {
+        errors.push(`Posts fetch failed: ${error.message}`);
+        posts = []; // Default empty array
+    }
+    
+    return {
+        user,
+        posts,
+        errors: errors.length > 0 ? errors : null
+    };
+}</code></pre>
+
+                        <h2 id="real-examples">Ví dụ thực tế</h2>
+
+                        <h3>1. Fetch API với Error Handling</h3>
+                        <pre><code>class ApiService {
+    constructor(baseUrl) {
+        this.baseUrl = baseUrl;
+    }
+    
+    async request(endpoint, options = {}) {
+        const url = `${this.baseUrl}${endpoint}`;
+        const config = {
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            },
+            ...options
+        };
+        
+        try {
+            const response = await fetch(url, config);
+            
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.message || `HTTP ${response.status}`);
+            }
+            
+            return await response.json();
+        } catch (error) {
+            console.error(`API Error [${endpoint}]:`, error.message);
+            throw error;
+        }
+    }
+    
+    async getUser(id) {
+        return this.request(`/users/${id}`);
+    }
+    
+    async createPost(postData) {
+        return this.request('/posts', {
+            method: 'POST',
+            body: JSON.stringify(postData)
+        });
+    }
+}
+
+// Sử dụng
+const api = new ApiService('https://jsonplaceholder.typicode.com');
+
+async function loadUserDashboard(userId) {
+    try {
+        const user = await api.getUser(userId);
+        console.log("User loaded:", user.name);
+        
+        // Load more data parallel
+        const [posts, albums] = await Promise.allSettled([
+            api.request(`/users/${userId}/posts`),
+            api.request(`/users/${userId}/albums`)
+        ]);
+        
+        return {
+            user,
+            posts: posts.status === 'fulfilled' ? posts.value : [],
+            albums: albums.status === 'fulfilled' ? albums.value : []
+        };
+    } catch (error) {
+        console.error("Dashboard load failed:", error.message);
+        return null;
+    }
+}</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Real API Demo</h4>
+                            <button class="btn btn-primary" onclick="testRealApi()">Load User Data</button>
+                            <div id="api-result" class="mt-3">
+                                <div id="api-loading" style="display: none;">
+                                    <div class="loading-spinner"></div> Loading...
+                                </div>
+                                <div id="api-content" class="p-2 bg-light rounded">
+                                    Click button để load dữ liệu từ API thật...
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3>2. File Upload với Progress</h3>
+                        <pre><code>async function uploadFileWithProgress(file, onProgress) {
+    return new Promise((resolve, reject) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const xhr = new XMLHttpRequest();
+        
+        xhr.upload.addEventListener('progress', (event) => {
+            if (event.lengthComputable) {
+                const percentComplete = (event.loaded / event.total) * 100;
+                onProgress(percentComplete);
+            }
+        });
+        
+        xhr.addEventListener('load', () => {
+            if (xhr.status === 200) {
+                resolve(JSON.parse(xhr.responseText));
+            } else {
+                reject(new Error(`Upload failed: ${xhr.status}`));
+            }
+        });
+        
+        xhr.addEventListener('error', () => {
+            reject(new Error('Network error'));
+        });
+        
+        xhr.open('POST', '/api/upload');
+        xhr.send(formData);
+    });
+}
+
+// Sử dụng
+async function handleFileUpload(fileInput) {
+    const file = fileInput.files[0];
+    if (!file) return;
+    
+    try {
+        const result = await uploadFileWithProgress(file, (progress) => {
+            console.log(`Upload progress: ${progress.toFixed(1)}%`);
+            updateProgressBar(progress);
+        });
+        
+        console.log('Upload completed:', result);
+    } catch (error) {
+        console.error('Upload failed:', error.message);
+    }
+}</code></pre>
+
+                        <div class="highlight-box">
+                            <h4>💡 Best Practices cho Async/Await:</h4>
+                            <ul>
+                                <li><strong>Always use try/catch:</strong> Luôn wrap async code trong try/catch</li>
+                                <li><strong>Parallel when possible:</strong> Dùng Promise.all cho independent tasks</li>
+                                <li><strong>Meaningful error messages:</strong> Error messages rõ ràng, hữu ích</li>
+                                <li><strong>Timeout handling:</strong> Set timeout cho các API calls</li>
+                                <li><strong>Loading states:</strong> Hiển thị loading indicator cho UX tốt</li>
+                                <li><strong>Retry logic:</strong> Implement retry cho network requests</li>
+                            </ul>
+                        </div>
+
+                        <p>
+                            Async/Await và Promise là những công cụ mạnh mẽ để xử lý bất đồng bộ trong JavaScript! 
+                            Hiểu rõ chúng sẽ giúp bạn tạo ra những ứng dụng web responsive và professional. 
+                            Trong bài tiếp theo, chúng ta sẽ khám phá <strong>ES6+ Features</strong> - 
+                            những tính năng hiện đại làm JavaScript trở nên powerful hơn bao giờ hết!
+                        </p>
+                    </div>
+
+                    <!-- Post Navigation -->
+                    <div class="post-navigation">
+                        <h4 class="mb-3"><i class="fas fa-compass me-2"></i>Điều hướng bài viết</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <a href="post5.html" class="nav-link-post">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-left"></i>
+                                    </div>
+                                    <div class="nav-text">
+                                        <h5>Functions và Scope</h5>
+                                        <p>Bài trước</p>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <a href="post7.html" class="nav-link-post">
+                                    <div class="nav-text text-end">
+                                        <h5>ES6+ Features</h5>
+                                        <p>Bài tiếp theo</p>
+                                    </div>
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 style="background: var(--primary-gradient); ">
+                        Nguyễn Lê Duy Hậu
+                    </h5>
+                    <p class="text-muted mb-4">
+                        Sinh viên Công nghệ phần mềm - HUTECH<br>
+                        Đam mê chia sẻ kiến thức lập trình JavaScript
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="social-links mb-4">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fas fa-envelope"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr style="border-color: #333;">
+            <div class="text-center">
+                <p class="mb-0" style="opacity: 0.7;">
+                    &copy; 2024 Nguyễn Lê Duy Hậu. Được thiết kế với <i class="fas fa-heart text-danger"></i>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Table of contents
+        document.querySelectorAll('.toc a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(26, 26, 46, 0.95)';
+            } else {
+                navbar.style.background = 'var(--dark-bg)';
+            }
+        });
+
+        // Demo functions
+        function simulateAsyncTask(name, duration) {
+            return new Promise((resolve, reject) => {
+                const success = Math.random() > 0.2; // 80% success rate
+                setTimeout(() => {
+                    if (success) {
+                        resolve(`${name} completed in ${duration}ms`);
+                    } else {
+                        reject(new Error(`${name} failed`));
+                    }
+                }, duration);
+            });
+        }
+
+        function testPromise() {
+            const result = document.getElementById('promise-result');
+            result.innerHTML = 'Testing Promise... <div class="loading-spinner"></div>';
+            
+            simulateAsyncTask('Promise Test', 2000)
+                .then(result => {
+                    document.getElementById('promise-result').innerHTML = 
+                        `<span class="text-success">✅ ${result}</span>`;
+                })
+                .catch(error => {
+                    document.getElementById('promise-result').innerHTML = 
+                        `<span class="text-danger">❌ ${error.message}</span>`;
+                });
+        }
+
+        function testPromiseChain() {
+            const result = document.getElementById('promise-result');
+            result.innerHTML = 'Testing Promise Chain... <div class="loading-spinner"></div>';
+            
+            simulateAsyncTask('Step 1', 1000)
+                .then(result1 => {
+                    document.getElementById('promise-result').innerHTML += `<br>✅ ${result1}`;
+                    return simulateAsyncTask('Step 2', 1000);
+                })
+                .then(result2 => {
+                    document.getElementById('promise-result').innerHTML += `<br>✅ ${result2}`;
+                    return simulateAsyncTask('Step 3', 1000);
+                })
+                .then(result3 => {
+                    document.getElementById('promise-result').innerHTML += `<br>✅ ${result3}`;
+                    document.getElementById('promise-result').innerHTML += `<br><strong>🎉 Chain completed!</strong>`;
+                })
+                .catch(error => {
+                    document.getElementById('promise-result').innerHTML += `<br><span class="text-danger">❌ ${error.message}</span>`;
+                });
+        }
+
+        async function testSequential() {
+            const result = document.getElementById('async-result');
+            const startTime = Date.now();
+            result.innerHTML = 'Sequential execution... <div class="loading-spinner"></div>';
+            
+            try {
+                const result1 = await simulateAsyncTask('Task 1', 1000);
+                const result2 = await simulateAsyncTask('Task 2', 1000);
+                const result3 = await simulateAsyncTask('Task 3', 1000);
+                
+                const endTime = Date.now();
+                result.innerHTML = `
+                    <strong>Sequential Results (${endTime - startTime}ms):</strong><br>
+                    ✅ ${result1}<br>
+                    ✅ ${result2}<br>
+                    ✅ ${result3}
+                `;
+            } catch (error) {
+                result.innerHTML = `<span class="text-danger">❌ ${error.message}</span>`;
+            }
+        }
+
+        async function testParallel() {
+            const result = document.getElementById('async-result');
+            const startTime = Date.now();
+            result.innerHTML = 'Parallel execution... <div class="loading-spinner"></div>';
+            
+            try {
+                const [result1, result2, result3] = await Promise.all([
+                    simulateAsyncTask('Task 1', 1000),
+                    simulateAsyncTask('Task 2', 1000),
+                    simulateAsyncTask('Task 3', 1000)
+                ]);
+                
+                const endTime = Date.now();
+                result.innerHTML = `
+                    <strong>Parallel Results (${endTime - startTime}ms):</strong><br>
+                    ✅ ${result1}<br>
+                    ✅ ${result2}<br>
+                    ✅ ${result3}
+                `;
+            } catch (error) {
+                result.innerHTML = `<span class="text-danger">❌ ${error.message}</span>`;
+            }
+        }
+
+        async function testRealApi() {
+            const loading = document.getElementById('api-loading');
+            const content = document.getElementById('api-content');
+            
+            loading.style.display = 'block';
+            content.innerHTML = '';
+            
+            try {
+                const response = await fetch('https://jsonplaceholder.typicode.com/users/1');
+                const user = await response.json();
+                
+                const postsResponse = await fetch(`https://jsonplaceholder.typicode.com/users/${user.id}/posts`);
+                const posts = await postsResponse.json();
+                
+                loading.style.display = 'none';
+                content.innerHTML = `
+                    <h5>User Data Loaded:</h5>
+                    <strong>Name:</strong> ${user.name}<br>
+                    <strong>Email:</strong> ${user.email}<br>
+                    <strong>Company:</strong> ${user.company.name}<br>
+                    <strong>Posts:</strong> ${posts.length} bài viết<br>
+                    <small class="text-success">✅ API call successful!</small>
+                `;
+            } catch (error) {
+                loading.style.display = 'none';
+                content.innerHTML = `<span class="text-danger">❌ Error: ${error.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

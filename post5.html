@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Functions và Scope - Nguyễn Lê Duy Hậu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-bg: #1a1a2e;
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8; padding-top: 76px; scroll-behavior: smooth; background: #f8f9fa;
+        }
+
+        .navbar {
+            background: var(--dark-bg) !important; backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem; font-weight: 700; background: var(--primary-gradient);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500; margin: 0 10px; padding: 8px 16px !important;
+            border-radius: 20px; transition: all 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background: var(--primary-gradient); color: white !important; transform: translateY(-2px);
+        }
+
+        .article-header {
+            background: var(--primary-gradient); color: white; padding: 100px 0 60px;
+            position: relative; overflow: hidden;
+        }
+
+        .article-header::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/></svg>');
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .article-title { font-size: 3rem; font-weight: 800; margin-bottom: 1rem; }
+        
+        .article-meta {
+            display: flex; gap: 2rem; align-items: center; margin-bottom: 2rem; flex-wrap: wrap;
+        }
+
+        .meta-item { display: flex; align-items: center; gap: 0.5rem; opacity: 0.9; }
+        
+        .tag {
+            background: rgba(255,255,255,0.2); color: white; padding: 5px 15px;
+            border-radius: 20px; font-size: 0.9rem; font-weight: 500;
+        }
+
+        .article-content { padding: 80px 0; }
+        
+        .content-wrapper {
+            background: white; border-radius: 20px; padding: 3rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .content-wrapper h2 {
+            color: #2c3e50; font-weight: 700; margin: 2rem 0 1rem;
+            font-size: 1.8rem; position: relative; padding-left: 1rem;
+        }
+
+        .content-wrapper h2::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 4px; background: var(--primary-gradient); border-radius: 2px;
+        }
+
+        .content-wrapper h3 {
+            color: #667eea; font-weight: 600; margin: 1.5rem 0 0.8rem; font-size: 1.4rem;
+        }
+
+        .content-wrapper p { color: #555; margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .content-wrapper ul, .content-wrapper ol { margin: 1.5rem 0; padding-left: 2rem; }
+        .content-wrapper li { margin-bottom: 0.8rem; color: #555; }
+
+        .content-wrapper code {
+            background: #f8f9fa; color: #e83e8c; padding: 3px 8px;
+            border-radius: 5px; font-family: 'Monaco', 'Courier New', monospace; font-size: 0.9em;
+        }
+
+        .content-wrapper pre {
+            background: #2d3748; color: #e2e8f0; padding: 1.5rem;
+            border-radius: 10px; overflow-x: auto; margin: 2rem 0; position: relative;
+        }
+
+        .demo-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px; padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .demo-box::before {
+            content: '🎮 Demo'; position: absolute; top: -12px; left: 20px;
+            background: white; padding: 0 15px; color: #667eea;
+            font-weight: 600; font-size: 0.9rem;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border: 1px solid rgba(102, 126, 234, 0.2); border-radius: 15px;
+            padding: 2rem; margin: 2rem 0; position: relative;
+        }
+
+        .highlight-box::before {
+            content: '💡'; font-size: 1.5rem; position: absolute;
+            top: -10px; left: 20px; background: white; padding: 0 10px;
+        }
+
+        .toc {
+            background: rgba(102, 126, 234, 0.1); border-radius: 15px;
+            padding: 1.5rem; margin: 2rem 0; border-left: 4px solid var(--primary-gradient);
+        }
+
+        .toc h4 { color: #2c3e50; margin-bottom: 1rem; font-size: 1.2rem; }
+        .toc ul { list-style: none; padding: 0; }
+        .toc li { margin-bottom: 0.5rem; }
+        .toc a {
+            color: #667eea; text-decoration: none; transition: all 0.3s ease;
+        }
+        .toc a:hover { color: #764ba2; padding-left: 10px; }
+
+        .post-navigation {
+            background: white; border-radius: 20px; padding: 2rem;
+            box-shadow: var(--card-shadow); margin-bottom: 3rem;
+        }
+
+        .nav-link-post {
+            display: flex; align-items: center; gap: 1rem; padding: 1rem;
+            border-radius: 10px; text-decoration: none; transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .nav-link-post:hover {
+            background: rgba(102, 126, 234, 0.1); border-color: #667eea; transform: translateX(5px);
+        }
+
+        .nav-icon {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--primary-gradient); display: flex;
+            align-items: center; justify-content: center; color: white;
+        }
+
+        .nav-text h5 { margin: 0; color: #2c3e50; font-weight: 600; }
+        .nav-text p { margin: 0; color: #6c757d; font-size: 0.9rem; }
+
+        .footer {
+            background: var(--dark-bg); color: white;
+            padding: 60px 0 30px; margin-top: 5rem;
+        }
+
+        .social-links a {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--primary-gradient); color: white;
+            text-decoration: none; margin: 0 10px; transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .article-title { font-size: 2rem; }
+            .content-wrapper { padding: 2rem 1.5rem; }
+            .article-meta { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        }
+
+        .scope-demo {
+            background: white; border-radius: 10px; padding: 1.5rem;
+            border: 1px solid #ddd; margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-code me-2"></i>Duy Hậu Blog
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home me-1"></i>Trang Chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">
+                            <i class="fas fa-user me-1"></i>Về Tôi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="posts.html">
+                            <i class="fas fa-blog me-1"></i>Bài Viết
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <section class="article-header">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h1 class="article-title">Functions và Scope trong JavaScript</h1>
+                    <div class="article-meta justify-content-center">
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>19 tháng 12, 2024</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>9 phút đọc</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-user"></i>
+                            <span>Nguyễn Lê Duy Hậu</span>
+                        </div>
+                    </div>
+                    <div class="article-tags justify-content-center">
+                        <span class="tag">Functions</span>
+                        <span class="tag">Scope</span>
+                        <span class="tag">Closures</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Article Content -->
+    <section class="article-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="content-wrapper">
+                        <p class="lead">
+                            Functions là "building blocks" của JavaScript! Chúng giúp bạn tổ chức code, 
+                            tái sử dụng logic và tạo ra những ứng dụng có cấu trúc tốt. 
+                            Cùng với Scope và Closures, đây là những khái niệm quan trọng nhất cần nắm vững.
+                        </p>
+
+                        <div class="toc">
+                            <h4><i class="fas fa-list me-2"></i>Nội dung bài viết</h4>
+                            <ul>
+                                <li><a href="#functions-la-gi">Functions là gì?</a></li>
+                                <li><a href="#cach-tao-functions">Cách tạo Functions</a></li>
+                                <li><a href="#parameters-arguments">Parameters và Arguments</a></li>
+                                <li><a href="#scope">Scope - Phạm vi biến</a></li>
+                                <li><a href="#closures">Closures</a></li>
+                                <li><a href="#best-practices">Best Practices</a></li>
+                            </ul>
+                        </div>
+
+                        <h2 id="functions-la-gi">Functions là gì?</h2>
+                        <p>
+                            Function là một khối code có thể tái sử dụng, thực hiện một tác vụ cụ thể. 
+                            Bạn có thể tưởng tượng function như một "công thức nấu ăn" - 
+                            cho vào nguyên liệu (parameters), thực hiện các bước (code), ra được món ăn (return value).
+                        </p>
+
+                        <div class="highlight-box">
+                            <strong>Ví dụ thực tế:</strong> Function calculateTotal(price, tax) nhận vào giá và thuế, 
+                            tính toán tổng tiền và trả về kết quả. Bạn có thể dùng function này nhiều lần 
+                            cho các sản phẩm khác nhau!
+                        </div>
+
+                        <h2 id="cach-tao-functions">Cách tạo Functions</h2>
+
+                        <h3>1. Function Declaration (Khai báo hàm)</h3>
+                        <pre><code>function greetUser(name) {
+    return `Xin chào, ${name}!`;
+}
+
+console.log(greetUser("Duy Hậu")); // "Xin chào, Duy Hậu!"</code></pre>
+
+                        <h3>2. Function Expression (Biểu thức hàm)</h3>
+                        <pre><code>const greetUser = function(name) {
+    return `Xin chào, ${name}!`;
+};
+
+console.log(greetUser("HUTECH")); // "Xin chào, HUTECH!"</code></pre>
+
+                        <h3>3. Arrow Functions (ES6+) - Cách hiện đại</h3>
+                        <pre><code>// Arrow function đơn giản
+const greetUser = (name) => {
+    return `Xin chào, ${name}!`;
+};
+
+// Rút gọn hơn (implicit return)
+const greetUser = name => `Xin chào, ${name}!`;
+
+// Nhiều parameters
+const calculateTotal = (price, tax) => price + (price * tax);
+
+console.log(calculateTotal(100, 0.1)); // 110</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Demo Functions</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="text" id="name-input" class="form-control mb-2" placeholder="Nhập tên...">
+                                    <button class="btn btn-primary" onclick="testGreeting()">Chào hỏi</button>
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="number" id="price-input" class="form-control mb-2" placeholder="Giá..." value="100">
+                                    <input type="number" id="tax-input" class="form-control mb-2" placeholder="Thuế %" value="10">
+                                    <button class="btn btn-success" onclick="testCalculation()">Tính tổng</button>
+                                </div>
+                            </div>
+                            <div id="function-result" class="mt-3 p-2 bg-light rounded">
+                                Kết quả sẽ hiển thị ở đây...
+                            </div>
+                        </div>
+
+                        <h2 id="parameters-arguments">Parameters và Arguments</h2>
+
+                        <h3>Default Parameters (ES6+)</h3>
+                        <pre><code>function createProfile(name, age = 18, university = "HUTECH") {
+    return {
+        name: name,
+        age: age,
+        university: university
+    };
+}
+
+console.log(createProfile("Duy Hậu"));
+// { name: "Duy Hậu", age: 18, university: "HUTECH" }
+
+console.log(createProfile("Duy Hậu", 22, "UIT"));
+// { name: "Duy Hậu", age: 22, university: "UIT" }</code></pre>
+
+                        <h3>Rest Parameters (...)</h3>
+                        <pre><code>function calculateSum(...numbers) {
+    return numbers.reduce((sum, num) => sum + num, 0);
+}
+
+console.log(calculateSum(1, 2, 3)); // 6
+console.log(calculateSum(1, 2, 3, 4, 5)); // 15
+
+// Kết hợp với parameters bình thường
+function introduce(name, ...hobbies) {
+    return `Tôi là ${name}, sở thích: ${hobbies.join(", ")}`;
+}
+
+console.log(introduce("Duy Hậu", "coding", "reading", "gaming"));
+// "Tôi là Duy Hậu, sở thích: coding, reading, gaming"</code></pre>
+
+                        <h3>Destructuring Parameters</h3>
+                        <pre><code>// Object destructuring
+function createUser({name, age, email}) {
+    return `User: ${name}, ${age} tuổi, email: ${email}`;
+}
+
+const userData = {name: "Duy Hậu", age: 22, email: "duyhau@hutech.edu.vn"};
+console.log(createUser(userData));
+
+// Array destructuring
+function getCoordinates([x, y]) {
+    return `Tọa độ: (${x}, ${y})`;
+}
+
+console.log(getCoordinates([10, 20])); // "Tọa độ: (10, 20)"</code></pre>
+
+                        <h2 id="scope">Scope - Phạm vi biến</h2>
+                        <p>
+                            Scope quyết định nơi một biến có thể được truy cập trong code. 
+                            JavaScript có 3 loại scope chính:
+                        </p>
+
+                        <h3>1. Global Scope</h3>
+                        <pre><code>var globalVar = "Tôi là global variable";
+let globalLet = "Tôi cũng là global";
+const globalConst = "Tôi cũng vậy";
+
+function testGlobal() {
+    console.log(globalVar); // Có thể truy cập
+    console.log(globalLet); // Có thể truy cập
+    console.log(globalConst); // Có thể truy cập
+}</code></pre>
+
+                        <h3>2. Function Scope</h3>
+                        <pre><code>function myFunction() {
+    var functionScoped = "Chỉ trong function";
+    let alsoFunctionScoped = "Cũng chỉ trong function";
+    
+    console.log(functionScoped); // OK
+    console.log(alsoFunctionScoped); // OK
+}
+
+myFunction();
+// console.log(functionScoped); // Lỗi! Không thể truy cập</code></pre>
+
+                        <h3>3. Block Scope (ES6+)</h3>
+                        <pre><code>if (true) {
+    var varVariable = "var không có block scope";
+    let letVariable = "let có block scope";
+    const constVariable = "const cũng có block scope";
+}
+
+console.log(varVariable); // OK - var không có block scope
+// console.log(letVariable); // Lỗi!
+// console.log(constVariable); // Lỗi!
+
+// Loop example
+for (let i = 0; i < 3; i++) {
+    // i chỉ tồn tại trong loop
+    console.log(i);
+}
+// console.log(i); // Lỗi!</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Scope Demo</h4>
+                            <button class="btn btn-primary" onclick="testScope()">Test Scope</button>
+                            <div id="scope-result" class="mt-3 p-2 bg-light rounded">
+                                Click button để xem scope hoạt động...
+                            </div>
+                        </div>
+
+                        <h2 id="closures">Closures</h2>
+                        <p>
+                            Closure là khi một function "nhớ" được environment nơi nó được tạo ra, 
+                            ngay cả khi function đó được gọi ở nơi khác.
+                        </p>
+
+                        <h3>Ví dụ Closure cơ bản</h3>
+                        <pre><code>function outerFunction(x) {
+    // Outer function scope
+    
+    function innerFunction(y) {
+        // Inner function có thể truy cập x từ outer function
+        return x + y;
+    }
+    
+    return innerFunction;
+}
+
+const addFive = outerFunction(5);
+console.log(addFive(3)); // 8 (5 + 3)
+
+// addFive "nhớ" được x = 5 từ lúc nó được tạo!</code></pre>
+
+                        <h3>Practical Closure Examples</h3>
+
+                        <h4>1. Counter Pattern</h4>
+                        <pre><code>function createCounter() {
+    let count = 0;
+    
+    return {
+        increment: () => ++count,
+        decrement: () => --count,
+        getValue: () => count,
+        reset: () => count = 0
+    };
+}
+
+const counter = createCounter();
+console.log(counter.increment()); // 1
+console.log(counter.increment()); // 2
+console.log(counter.getValue()); // 2
+console.log(counter.decrement()); // 1
+counter.reset();
+console.log(counter.getValue()); // 0</code></pre>
+
+                        <h4>2. Private Variables</h4>
+                        <pre><code>function createBankAccount(initialBalance) {
+    let balance = initialBalance;
+    
+    return {
+        deposit: function(amount) {
+            if (amount > 0) {
+                balance += amount;
+                return `Nạp ${amount}. Số dư: ${balance}`;
+            }
+            return "Số tiền không hợp lệ";
+        },
+        
+        withdraw: function(amount) {
+            if (amount > 0 && amount <= balance) {
+                balance -= amount;
+                return `Rút ${amount}. Số dư: ${balance}`;
+            }
+            return "Không thể rút tiền";
+        },
+        
+        getBalance: function() {
+            return balance;
+        }
+    };
+}
+
+const myAccount = createBankAccount(1000);
+console.log(myAccount.deposit(500)); // Nạp 500. Số dư: 1500
+console.log(myAccount.withdraw(200)); // Rút 200. Số dư: 1300
+// balance không thể truy cập trực tiếp từ bên ngoài!</code></pre>
+
+                        <div class="demo-box">
+                            <h4>Closure Demo - Counter</h4>
+                            <div class="text-center">
+                                <h5 id="counter-display">Count: 0</h5>
+                                <button class="btn btn-success me-2" onclick="incrementCounter()">+</button>
+                                <button class="btn btn-danger me-2" onclick="decrementCounter()">-</button>
+                                <button class="btn btn-secondary" onclick="resetCounter()">Reset</button>
+                            </div>
+                        </div>
+
+                        <h2 id="best-practices">Best Practices</h2>
+
+                        <h3>1. Function Naming</h3>
+                        <pre><code>// ❌ Tên không rõ ràng
+function calc(a, b) {
+    return a + b;
+}
+
+// ✅ Tên rõ ràng, mô tả chức năng
+function calculateTotalPrice(price, tax) {
+    return price + (price * tax);
+}
+
+// ✅ Verb + Noun pattern
+function validateEmail(email) { /* ... */ }
+function formatCurrency(amount) { /* ... */ }
+function updateUserProfile(userData) { /* ... */ }</code></pre>
+
+                        <h3>2. Single Responsibility</h3>
+                        <pre><code>// ❌ Function làm quá nhiều việc
+function processUser(userData) {
+    // Validate
+    if (!userData.email) return false;
+    
+    // Format
+    userData.name = userData.name.trim().toLowerCase();
+    
+    // Save to database
+    database.save(userData);
+    
+    // Send email
+    emailService.send(userData.email);
+    
+    return true;
+}
+
+// ✅ Chia nhỏ thành nhiều functions
+function validateUserData(userData) {
+    return userData.email && userData.name;
+}
+
+function formatUserData(userData) {
+    return {
+        ...userData,
+        name: userData.name.trim().toLowerCase()
+    };
+}
+
+function saveUser(userData) {
+    return database.save(userData);
+}
+
+function sendWelcomeEmail(email) {
+    return emailService.send(email);
+}</code></pre>
+
+                        <h3>3. Pure Functions</h3>
+                        <pre><code>// ❌ Impure function - có side effects
+let tax = 0.1;
+function calculateTotal(price) {
+    tax = 0.15; // Thay đổi biến global
+    return price + (price * tax);
+}
+
+// ✅ Pure function - không có side effects
+function calculateTotal(price, taxRate) {
+    return price + (price * taxRate);
+}
+
+// Pure function có thể test dễ dàng
+console.log(calculateTotal(100, 0.1)); // Luôn ra 110</code></pre>
+
+                        <div class="highlight-box">
+                            <h4>💡 Tips từ kinh nghiệm:</h4>
+                            <ul>
+                                <li><strong>Tên function:</strong> Sử dụng động từ, mô tả rõ chức năng</li>
+                                <li><strong>Độ dài:</strong> Một function không nên quá 20-30 dòng</li>
+                                <li><strong>Parameters:</strong> Tối đa 3-4 parameters, nếu nhiều hơn dùng object</li>
+                                <li><strong>Return:</strong> Luôn return một kiểu dữ liệu nhất quán</li>
+                                <li><strong>Testing:</strong> Functions nhỏ, pure dễ test hơn</li>
+                            </ul>
+                        </div>
+
+                        <p>
+                            Functions và Scope là nền tảng để viết JavaScript code sạch và hiệu quả! 
+                            Hiểu rõ closures sẽ giúp bạn viết những pattern design mạnh mẽ. 
+                            Trong bài tiếp theo, chúng ta sẽ khám phá <strong>Async/Await và Promise</strong> 
+                            - những công cụ quan trọng để xử lý bất đồng bộ trong JavaScript.
+                        </p>
+                    </div>
+
+                    <!-- Post Navigation -->
+                    <div class="post-navigation">
+                        <h4 class="mb-3"><i class="fas fa-compass me-2"></i>Điều hướng bài viết</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <a href="post4.html" class="nav-link-post">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-left"></i>
+                                    </div>
+                                    <div class="nav-text">
+                                        <h5>Event Handling</h5>
+                                        <p>Bài trước</p>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <a href="post6.html" class="nav-link-post">
+                                    <div class="nav-text text-end">
+                                        <h5>Async/Await và Promise</h5>
+                                        <p>Bài tiếp theo</p>
+                                    </div>
+                                    <div class="nav-icon">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 style="background: var(--primary-gradient); ">
+                        Nguyễn Lê Duy Hậu
+                    </h5>
+                    <p class="text-muted mb-4">
+                        Sinh viên Công nghệ phần mềm - HUTECH<br>
+                        Đam mê chia sẻ kiến thức lập trình JavaScript
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="social-links mb-4">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fas fa-envelope"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr style="border-color: #333;">
+            <div class="text-center">
+                <p class="mb-0" style="opacity: 0.7;">
+                    &copy; 2024 Nguyễn Lê Duy Hậu. Được thiết kế với <i class="fas fa-heart text-danger"></i>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Table of contents
+        document.querySelectorAll('.toc a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(26, 26, 46, 0.95)';
+            } else {
+                navbar.style.background = 'var(--dark-bg)';
+            }
+        });
+
+        // Demo functions
+        const greetUser = name => `Xin chào, ${name}!`;
+        const calculateTotal = (price, tax) => price + (price * tax / 100);
+
+        function testGreeting() {
+            const name = document.getElementById('name-input').value || 'Bạn';
+            const result = greetUser(name);
+            document.getElementById('function-result').innerHTML = `<strong>Greeting:</strong> ${result}`;
+        }
+
+        function testCalculation() {
+            const price = parseFloat(document.getElementById('price-input').value) || 0;
+            const tax = parseFloat(document.getElementById('tax-input').value) || 0;
+            const total = calculateTotal(price, tax);
+            document.getElementById('function-result').innerHTML = 
+                `<strong>Calculation:</strong> ${price} + ${tax}% tax = ${total.toFixed(2)}`;
+        }
+
+        // Scope demo
+        function testScope() {
+            let result = '';
+            
+            // Global scope
+            const globalVar = 'Global variable';
+            result += `Global: ${globalVar}<br>`;
+            
+            // Function scope
+            function testFunction() {
+                const functionVar = 'Function variable';
+                result += `Function: ${functionVar}<br>`;
+                
+                // Block scope
+                if (true) {
+                    const blockVar = 'Block variable';
+                    result += `Block: ${blockVar}<br>`;
+                }
+                // result += `Block outside: ${blockVar}<br>`; // Would error
+            }
+            
+            testFunction();
+            document.getElementById('scope-result').innerHTML = result;
+        }
+
+        // Closure demo - Counter
+        const createCounter = () => {
+            let count = 0;
+            return {
+                increment: () => ++count,
+                decrement: () => --count,
+                getValue: () => count,
+                reset: () => count = 0
+            };
+        };
+
+        const counter = createCounter();
+
+        function incrementCounter() {
+            const newValue = counter.increment();
+            document.getElementById('counter-display').textContent = `Count: ${newValue}`;
+        }
+
+        function decrementCounter() {
+            const newValue = counter.decrement();
+            document.getElementById('counter-display').textContent = `Count: ${newValue}`;
+        }
+
+        function resetCounter() {
+            counter.reset();
+            document.getElementById('counter-display').textContent = `Count: ${counter.getValue()}`;
+        }
+    </script>
+</body>
+</html>
